@@ -25,7 +25,8 @@ Create and manage them in **Admin → Libraries**.
 
 1. Give it a name (shown in navigation) and a **type**: movies or TV shows.
 2. Add one or more **paths** — the folders the server should watch. A path can be a network drive, as long as the server can read it.
-3. Save, then run a **scan**.
+3. Optionally pick a **metadata language** for this library — titles, overviews and episode names are then fetched in that language, overriding the provider's own configured language. Leave it on *Default* to use the provider language everywhere.
+4. Save, then run a **scan**.
 
 That is all most people need. The scan reads your file and folder names to work out the title, year, season and episode, and ignores release-name extras like resolution or source.
 
@@ -35,6 +36,7 @@ There is no rigid structure, but a little consistency helps matching:
 
 - **Movies** — a folder or file per film, ideally with the year: `The Matrix (1999)/The Matrix (1999).mkv`.
 - **TV** — a series folder, then seasons: `Breaking Bad/Season 01/Breaking Bad S01E01.mkv`.
+- A file covering several episodes (`Show S01E01-E03.mkv`) is imported as **one entry per episode**, so each episode gets its own watch progress and playback position. If an older single-episode import covered fewer episodes than the name says, the next scan fills in the missing ones.
 - Extras, samples and hidden files (names starting with a dot) are skipped automatically.
 
 That is enough for most libraries. For the full set of patterns and fixes, see [Naming your media](/guide/naming-your-media).

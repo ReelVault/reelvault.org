@@ -54,6 +54,8 @@ TV/
 - `S01E01`, `s01e01` and `1x01` are all understood.
 - Include the series name in the file name, not just the episode title — it helps when a file sits outside its folder.
 - For a series with a year in its title (a reboot), add it: `Battlestar Galactica (2003)`.
+- A file spanning several episodes: `Show S01E01-E03.mkv` (also `1x01-03` or `Show - 01-02.mkv`). Each covered episode gets its own entry, so watch progress and resume work per episode.
+- Copy/part suffixes like `_001` or `_002` are ignored — `Movie (2010)_001.mkv` and `Movie (2010)_002.mkv` are versions of the same film, not episodes.
 
 ### Specials and absolute numbering
 

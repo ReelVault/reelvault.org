@@ -32,6 +32,7 @@ A catalog is any static URL serving `reelvault-catalog.json` (`apiVersion: 1`):
 			"iconUrl": "https://…/tmdb.png",
 			"changelog": "Added poster ranking.",
 			"date": "2026-09-01",
+			"minServerVersion": "1.2.0",
 			"downloadUrl": "https://…/tmdb-1.2.0.zip",
 			"checksum": "sha256-<hex of the archive>",
 			"capabilities": ["metadataProvider"],
@@ -40,6 +41,7 @@ A catalog is any static URL serving `reelvault-catalog.json` (`apiVersion: 1`):
 					"version": "1.1.0",
 					"date": "2026-08-10",
 					"changelog": "Series genre mapping.",
+					"minServerVersion": "1.1.0",
 					"downloadUrl": "https://…/tmdb-1.1.0.zip",
 					"checksum": "sha256-<hex of the archive>"
 				}
@@ -54,6 +56,10 @@ A catalog is any static URL serving `reelvault-catalog.json` (`apiVersion: 1`):
 The top-level fields always describe the **latest** release. An optional `versions` array lists older installable archives — up to 50 per plugin, unique semver, newest first. Every entry, latest or historical, carries its own `downloadUrl` and `checksum`.
 
 Administrators can install **any** listed version from **Admin → Plugins** (the plugin's revision history). Installing an older version is the rollback path; installing a newer one is the update — both follow the same verified download path described below.
+
+### Server-version floors
+
+Both the top-level entry and each `versions[]` entry may declare `minServerVersion` (semantic version). A server older than the floor **refuses the install** with a `plugin.server_too_old` error and asks the administrator to update the server first — nothing is downloaded. Use it when a release needs newer host APIs (e.g. a new capability); omit it when the plugin is backwards-compatible. The same field can be set in `plugin.json` to guard manual archive uploads too. When a newer release moves the floor, the builder carries each version's recorded floor into the version history, so rollbacks keep their gate.
 
 Hosting: **any static HTTPS URL works** — a GitHub release asset, raw.githubusercontent.com, GitHub Pages, or a TLS-terminating file server on your LAN. Plain `http://` URLs are rejected by the server.
 

@@ -32,6 +32,7 @@ Point it at the TypeScript source; `bun run build-catalog` bundles it and rewrit
 | `entry` | Module path (relative to the plugin dir) that default-exports the plugin object. |
 | `capabilities` | **What the plugin uses from the host.** Verified at runtime — touching an undeclared capability aborts loading immediately. |
 | `description` / `homepage` / `license` | Metadata for catalogs and the admin UI. |
+| `minServerVersion` | Optional semantic version — servers older than this refuse to install the plugin (`plugin.server_too_old`). Use it when the code needs newer host APIs. |
 
 That is the whole manifest. Configuration lives next to your code (see [Configuration](/plugins/config)) and the plugin's UI is described in `ui.json`.
 

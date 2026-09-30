@@ -29,15 +29,15 @@ The largest surface. Grouped highlights:
 | Area | Methods |
 |---|---|
 | System settings | `getSystemSettings`, `updateSystemSettings`, `resetSystemSettings` |
-| Dashboard & stats | `getDashboard`, `getAnalytics(days?)`, `getStats`, `getCacheStats`, `getLiveActivity`, `terminateLiveStream(sessionId, reason?)` |
-| Workers & jobs | `getWorkers`, `runWorker`, `runWorkerCategory`, `cancelWorker`, `cancelAllWorkers`, `resumeWorkerOperation`, `updateWorkerTriggers`, `purgeWorkerHistory`, `getWorkerJobs`, `getWorkerJob`, `cancelWorkerJob`, `deleteWorkerJob`, `getWorkerOperations`, `getWorkerOperation`, `getWorkerOperationJobs`, `cancelWorkerOperation`, `cancelAllWorkerOperations` |
+| Dashboard & stats | `getAnalytics(days?)`, `getStats`, `getCacheStats`, `getLiveActivity`, `terminateLiveStream(sessionId, reason?)` |
+| Workers & jobs | `getWorkers`, `runWorker`, `runWorkerCategory`, `cancelWorker`, `cancelAllWorkers`, `resumeWorkerOperation`, `updateWorkerTriggers`, `purgeWorkerHistory`, `cancelWorkerJob`, `getWorkerOperations`, `getWorkerOperation`, `getWorkerOperationJobs`, `cancelWorkerOperation`, `cancelAllWorkerOperations` |
 | Users | `getUsers`, `getUser`, `getUserFull`, `createUser`, `updateUser`, `setUserPassword`, `deleteUser` |
 | Profiles | `getUserProfiles`, `createUserProfile`, `updateUserProfile`, `deleteUserProfile`, `getUserProfilePreferences`, `updateUserProfilePreferences` |
 | Providers | `getMetadataProviderConfigurations`, `updateMetadataProviderConfiguration`, `reorderMetadataProviderConfigurations` |
-| Media hygiene | `refreshMetadata`, `deleteOrphanMetadata`, `generateTrickplay`, `generateAllTrickplay`, `getTrickplayStats` |
-| Plugins & catalog | `getPlugins`, `getPlugin`, `enablePlugin`, `disablePlugin`, `reloadPlugin`, `reloadPlugins`, `getPluginConfig`, `updatePluginConfig`, `getPluginRepositories`, `createPluginRepository`, `updatePluginRepository`, `deletePluginRepository`, `refreshPluginRepository`, `getPluginCatalog`, `installCatalogPlugin`, `installPluginArchive`, `uninstallPlugin` |
+| Media hygiene | `refreshMetadata`, `deleteOrphanMetadata`, `generateAllTrickplay`, `getTrickplayStats` |
+| Plugins & catalog | `getPlugins`, `enablePlugin`, `disablePlugin`, `reloadPlugin`, `reloadPlugins`, `getPluginConfig`, `updatePluginConfig`, `getPluginRepositories`, `createPluginRepository`, `updatePluginRepository`, `deletePluginRepository`, `refreshPluginRepository`, `getPluginCatalog`, `installCatalogPlugin`, `installPluginArchive`, `uninstallPlugin` |
 | Infrastructure | `getProcesses`, `getResources`, `getFfmpegCapabilities`, `refreshFfmpegCapabilities`, `getRemoteAccessDiagnostics`, `browseFilesystem`, `getDatabaseBackups`, `createDatabaseBackup`, `deleteDatabaseBackup` |
-| Logs & audit | `getLogFiles`, `getLogs`, `downloadLogs`, `deleteLogFile`, `cleanupLogs`, `getAudit` |
+| Logs & audit | `getLogFiles`, `getLogs`, `deleteLogFile`, `cleanupLogs`, `getAudit` |
 | Downloads | `getDownloadJobs`, `deleteDownloadJob` |
 
 `installCatalogPlugin` accepts an optional `version` to install — or roll back to — a specific release from the catalog's version history.

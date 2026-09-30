@@ -20,10 +20,10 @@ interface MetadataProvider {
   initialize(context: MetadataProviderContext): void | Promise<void>;
   dispose?(): void | Promise<void>;
 
-  search(type, query, year?): Promise<ProviderSearchResult[]>;
-  getDetails(type, externalId): Promise<ProviderMetadataResult | null>;
-  getSeasonDetails(externalId, seasonNumber): Promise<ProviderSeasonResult | null>;
-  getEpisodeDetails(externalId, seasonNumber, episodeNumber): Promise<ProviderEpisodeResult | null>;
+  search(type, query, year?, hints?): Promise<ProviderSearchResult[]>;
+  getDetails(type, externalId, hints?): Promise<ProviderMetadataResult | null>;
+  getSeasonDetails(externalId, seasonNumber, hints?): Promise<ProviderSeasonResult | null>;
+  getEpisodeDetails(externalId, seasonNumber, episodeNumber, hints?): Promise<ProviderEpisodeResult | null>;
 
   // optional
   getDetailsByExternalIds?(type, identifiers: ExternalIdentifiers): Promise<ProviderMetadataResult | null>;
@@ -36,6 +36,19 @@ interface MetadataProvider {
 ```
 
 `initialize` receives `{ logger, http, config }` — `http` is the host's SSRF-guarded fetch and `config` your [plugin configuration](/plugins/config) (API keys live here).
+
+### Request hints (language)
+
+The last argument of `search`/`getDetails`/`getSeasonDetails`/`getEpisodeDetails` is an optional `ProviderRequestHints` object, currently `{ language?: string }`. The host fills it from the **library's metadata-language override** during library scans — prefer it over your own static config when present, so per-library overrides work end to end:
+
+```ts
+async getDetails(type, externalId, hints) {
+  const language = hints?.language ?? this.config.language;
+  // fetch details in `language` …
+}
+```
+
+Older providers ignore the extra argument; new ones should treat it as a per-request default. Requests outside library scans (details pages, refreshes) carry no hints — fall back to your configured language there.
 
 ### Priority and merging
 

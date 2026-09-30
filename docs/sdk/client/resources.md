@@ -116,14 +116,14 @@ Offline copies with server-side quota/retention: `list`, `prepare`, `getStatus`,
 
 The admin surface is large; grouped highlights:
 
-- system: `getSystemSettings`, `updateSystemSettings`, `resetSystemSettings`, `getDashboard`, `getAnalytics`, `getStats`, `getCacheStats`, `getLiveActivity`
-- workers & jobs: `getWorkers`, `runWorker`, `runWorkerCategory`, `cancelWorker`, `cancelAllWorkers`, `resumeWorkerOperation`, `updateWorkerTriggers`, `purgeWorkerHistory`, `getWorkerJobs`, `getWorkerJob`, `cancelWorkerJob`, `getWorkerOperations`, `cancelWorkerOperation`, `cancelAllWorkerOperations`
+- system: `getSystemSettings`, `updateSystemSettings`, `resetSystemSettings`, `getAnalytics`, `getStats`, `getCacheStats`, `getLiveActivity`
+- workers & jobs: `getWorkers`, `runWorker`, `runWorkerCategory`, `cancelWorker`, `cancelAllWorkers`, `resumeWorkerOperation`, `updateWorkerTriggers`, `purgeWorkerHistory`, `cancelWorkerJob`, `getWorkerOperations`, `cancelWorkerOperation`, `cancelAllWorkerOperations`
 - users: `getUsers`, `getUser`, `getUserFull`, `createUser`, `updateUser`, `setUserPassword`, `deleteUser`, profile & preference management
 - metadata providers: `getMetadataProviderConfigurations`, `updateMetadataProviderConfiguration`, `reorderMetadataProviderConfigurations`
 - ffmpeg: `getFfmpegCapabilities`, `refreshFfmpegCapabilities`
-- plugins & catalog: `getPlugins`, `getPlugin`, `enablePlugin`, `disablePlugin`, `reloadPlugin`, `reloadPlugins`, `getPluginRepositories`, `createPluginRepository`, `updatePluginRepository`, `deletePluginRepository`, `refreshPluginRepository`, `getPluginCatalog`, `installCatalogPlugin`, `installPluginArchive`, `uninstallPlugin`
-- media hygiene: `refreshMetadata`, `deleteOrphanMetadata`, `generateTrickplay`, `generateAllTrickplay`, `getTrickplayStats`
-- infrastructure: `getProcesses`, `getResources`, `getLogFiles`, `getLogs`, `getAudit`, `downloadLogs`, `deleteLogFile`, `cleanupLogs`, `browseFilesystem`, `getDatabaseBackups`, `createDatabaseBackup`, `deleteDatabaseBackup`, `getRemoteAccessDiagnostics`
+- plugins & catalog: `getPlugins`, `enablePlugin`, `disablePlugin`, `reloadPlugin`, `reloadPlugins`, `getPluginRepositories`, `createPluginRepository`, `updatePluginRepository`, `deletePluginRepository`, `refreshPluginRepository`, `getPluginCatalog`, `installCatalogPlugin`, `installPluginArchive`, `uninstallPlugin`
+- media hygiene: `refreshMetadata`, `deleteOrphanMetadata`, `generateAllTrickplay`, `getTrickplayStats`
+- infrastructure: `getProcesses`, `getResources`, `getLogFiles`, `getLogs`, `getAudit`, `deleteLogFile`, `cleanupLogs`, `browseFilesystem`, `getDatabaseBackups`, `createDatabaseBackup`, `deleteDatabaseBackup`, `getRemoteAccessDiagnostics`
 - downloads: `getDownloadJobs`, `deleteDownloadJob`
 
 `installCatalogPlugin` accepts an optional `version` to install — or roll back to — a specific release from the catalog's version history.
