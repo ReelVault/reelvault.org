@@ -33,8 +33,8 @@ Everything scoped to the current viewer:
 
 - progress & resume: `getContinueWatching`, `getPlaybackProgress`, `updatePlaybackProgress`, `resetPlaybackProgress`
 - stream preferences: `getStreamPrefs`
-- suggestions: `getPlaybackSuggestions`
-- watchlist: `getWatchlist`, `isInWatchlist`, `addToWatchlist`, `removeFromWatchlist`, `toggleWatchlist`, `getWatchlistStatuses`
+- suggestions: `getPlaybackSuggestions`, `getPlaybackSuggestionsBatch(metadataIds)` (≤50 ids, returns each item's suggestion + watchlist flag)
+- watchlist: `getWatchlist` (pass `hydrate: true` to embed each item's full metadata card in one call), `isInWatchlist`, `addToWatchlist`, `removeFromWatchlist`, `toggleWatchlist`, `getWatchlistStatuses`
 - history & stats: `getWatchedHistory`, `syncWatchedHistory`, `isWatched`, `getInsights`, `getWrapped`, `clearWatchedHistory`
 - ratings: `getRatings`, `rate`, `deleteRating`
 
@@ -158,6 +158,7 @@ interface RealtimeEventMessage<TData = unknown> {
 | `notification:created` | notification fields (`id`, `title`, `type`, `data`, …) |
 | `library:scan:completed` | `libraryId`, `libraryTitle` |
 | `worker:job:completed` | `jobId`, `workerId`, `type` |
+| `worker:progress` | `jobId`, `operationId?`, `workerId`, `percent` — at most one frame per second per running job |
 | `playback:session:started` / `ended` / `terminated` | `sessionId`, `mediaFileId`, `reason?` |
 | `playback:session:seeked` | `sessionId`, `startTime` (real stream start), `position?` |
 | `playback:session:progress` | `sessionId`, `position?`, `duration?`, `isPaused?` |

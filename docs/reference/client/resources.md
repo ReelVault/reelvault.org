@@ -29,7 +29,7 @@ The largest surface. Grouped highlights:
 | Area | Methods |
 |---|---|
 | System settings | `getSystemSettings`, `updateSystemSettings`, `resetSystemSettings` |
-| Dashboard & stats | `getAnalytics(days?)`, `getStats`, `getCacheStats`, `getLiveActivity`, `terminateLiveStream(sessionId, reason?)` |
+| Dashboard & stats | `getAnalytics(days?)`, `getStats`, `getDashboardView` (composite: stats, libraries, worker operations, audit feed, error logs, update status — one call), `getCacheStats`, `getLiveActivity`, `terminateLiveStream(sessionId, reason?)` |
 | Workers & jobs | `getWorkers`, `runWorker`, `runWorkerCategory`, `cancelWorker`, `cancelAllWorkers`, `resumeWorkerOperation`, `updateWorkerTriggers`, `purgeWorkerHistory`, `cancelWorkerJob`, `getWorkerOperations`, `getWorkerOperation`, `getWorkerOperationJobs`, `cancelWorkerOperation`, `cancelAllWorkerOperations` |
 | Users | `getUsers`, `getUser`, `getUserFull`, `createUser`, `updateUser`, `setUserPassword`, `deleteUser` |
 | Profiles | `getUserProfiles`, `createUserProfile`, `updateUserProfile`, `deleteUserProfile`, `getUserProfilePreferences`, `updateUserProfilePreferences` |
@@ -92,8 +92,9 @@ getContinueWatching(limit = 12): Promise<ContinueWatchingResponse>
 getPlaybackProgress(metadataId), updatePlaybackProgress(mediaFileId, body), resetPlaybackProgress(mediaFileId)
 getStreamPrefs(mediaFileId): Promise<StreamPrefs>
 getPlaybackSuggestions(metadataId): Promise<SmartPlayResponse>
+getPlaybackSuggestionsBatch(metadataIds[]): Promise<BatchSmartPlayResponse> — smart play + watchlist flag per id (≤50)
 
-getWatchlist, isInWatchlist(metadataId), addToWatchlist(metadataId), removeFromWatchlist(metadataId), toggleWatchlist(metadataId), getWatchlistStatuses(metadataIds)
+getWatchlist(query?), addToWatchlist(metadataId), removeFromWatchlist(metadataId), toggleWatchlist(metadataId), getWatchlistStatuses(metadataIds), isInWatchlist(metadataId) — pass hydrate:true to embed each item's metadata card
 getWatchedHistory(query?), syncWatchedHistory(body), isWatched(metadataId), getInsights(range), getWrapped(year?), clearWatchedHistory()
 rate(body): Promise<UserRating>
 deleteRating(metadataId)
