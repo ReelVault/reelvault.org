@@ -49,7 +49,7 @@ Open **Admin → Server settings**. The groups you will actually touch:
 - **Scanning** — auto-watcher on/off, debounce and cooldown, scan and inspection concurrency. Leave concurrency at `0` to let the server size it to your hardware.
 - **Streaming & transcoding** — encoder preset and quality, hardware acceleration mode and device, HDR handling, max sessions and per-session bandwidth.
 - **Images** — poster/thumbnail quality and caching.
-- **Trickplay** — thumbnail preview generation.
+- **Trickplay** — thumbnail preview generation and the server artifact storage budget (`system.artifacts.coreMaxStorageGb`; `0` = automatic).
 - **Downloads** — per-profile storage quota and retention.
 - **Workers & resources** — background worker concurrency and resource thresholds.
 - **Plugins** — the outbound HTTP allow-list and per-plugin limits.
