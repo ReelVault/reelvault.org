@@ -6,7 +6,7 @@ outline: [2, 3]
 
 # Plugins — getting started
 
-A ReelVault plugin is a directory under `$ROOT_DIR/plugins/` with a `plugin.json` manifest and a TypeScript entry. Plugins run **in the server process**, with the same access to the machine the server has, so they can add backend behaviour (providers, jobs, routes, events) and frontend surfaces (pages, dialogs, tabs, UI slots) without any change to the host. Installing and enabling a plugin is an administrator action — that is the trust boundary.
+A ReelVault plugin is a directory under `$ROOT_DIR/plugins/` with a `plugin.json` manifest and a TypeScript entry. Plugins run **in the server process**, with the same access to the machine the server has, so they can add backend behavior (providers, jobs, routes, events) and frontend surfaces (pages, dialogs, tabs, UI slots) without any change to the host. Installing and enabling a plugin is an administrator action — that is the trust boundary.
 
 ## Anatomy
 

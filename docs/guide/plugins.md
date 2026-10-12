@@ -1,83 +1,68 @@
 ---
 title: Installing plugins
-description: Add metadata sources, subtitles, requests and more — from the admin panel.
+description: Install, update, pin and hide plugins from the admin panel. Includes the official plugins.
 outline: [2, 3]
 ---
 
 # Installing plugins
 
 ::: tip In short
-Plugins are add-ons: metadata sources (TMDB, OMDb), subtitles, media requests, webhooks, extra pages. Browse and install them from **Admin → Plugins → Available**. No restart needed.
+Plugins add features to ReelVault, such as metadata providers, notifications and media requests. Install them in **Admin → Plugins**. You can turn one off without uninstalling it.
 :::
 
-Plugins add the source-specific parts of ReelVault. You manage all of them in **Admin → Plugins**.
+## Install a plugin
 
-::: warning Plugins are code
-They run inside the server process and get the same access the server has. Only install plugins from sources you trust, and read the capabilities shown in the install confirmation.
+**From the catalog** (recommended):
+
+1. Open **Admin → Plugins** and go to the catalog.
+2. Open a plugin. Read its description, changelog, versions and the capabilities it requests.
+3. Press **Install**.
+
+**From a file:** in the install dialog, choose the plugin archive. ReelVault checks it first. If it is broken, the archive is listed with the reasons, and nothing is installed.
+
+::: warning Install only plugins you trust
+A plugin runs on your server. Each plugin lists what it can access on its page. Check that before you install.
 :::
 
-## What is installed
+## Official plugins
 
-The **Installed** tab lists every plugin the server found, with its version, state and any load error.
+| Plugin | What it does |
+|---|---|
+| **TMDB Metadata Provider** | Posters, descriptions and ratings from The Movie Database |
+| **OMDb Metadata Provider** | Metadata from OMDb, with IMDb data |
+| **Community Markers** | Shared skip markers for intros, credits and recaps, with voting |
+| **Trailers** | Search and play YouTube trailers for movies and series |
+| **Cinemamode** | Plays random trailers of similar titles before a movie |
+| **Media Requests** | Users request missing titles, admins approve, and users are told when the title arrives |
+| **Bug Reports** | Lets users report playback and metadata problems, with an admin panel |
+| **Webhooks** | Sends server events, such as new media or playback start and stop, to Discord, Telegram or any JSON endpoint |
+| **Notify Webhook** | Sends each in-app notification to a JSON webhook |
 
-<Screenshot
-  caption="Admin → Plugins"
-  hint="Installed plugins with their version, state, load error and what they registered."
-  src="/screenshots/admin-plugins.png"
-  alt="The plugins admin page showing an installed TMDB metadata provider with enable, reload and settings controls"
-/>
+## Keep plugins up to date
 
-From a plugin's page you can:
+- An **Update available** badge appears when the catalog has a newer version.
+- **Pin** a plugin to keep its current version, so updates do not replace it.
+- If a new version does not start, ReelVault restores the previous version and its settings, and reports that it did so.
 
-- **Enable / disable** it. Disabling unloads its backend and removes its interface additions without deleting anything.
-- **Reload** it — useful while developing.
-- **Configure** it, when it declares settings (API keys, endpoints, thresholds…). Saving a config reloads the plugin.
-- **Uninstall** it, for plugins installed through a catalog or an uploaded archive. This removes the plugin directory and its stored data.
+## Choose what a plugin shows
 
-Plugins can also add their own admin pages, which show up in the sidebar under a plugin group.
+Open a plugin's settings and find the **Interface** card. It lists every page, dialog, tab, button, search result and pre-playback item the plugin adds. Turn off any of them with its switch. The plugin keeps running.
 
-## Installing from a catalog
+Use the master switch to hide the whole interface at once. **Show everything again** brings it all back.
 
-**Available** shows plugins from the catalog repositories the server knows. A fresh server already points at the official [plugins](https://github.com/ReelVault/plugins) catalog.
+## Plugin settings
 
-1. Find a plugin and open it.
-2. Review the description, version, and the **capabilities** it asks for.
-3. Install. The server downloads the archive, verifies it, unpacks it and loads it — **no restart**.
+Each plugin has its own settings page. Secret values, such as API keys, are saved on your server and never shown again. A **Set** badge shows that a value is saved.
 
-There are no "partially trusted" plugins: a capability decides which parts of the server a plugin can reach.
+## Outside connections
 
-### Updates and rollback
+A plugin may contact services outside your server, such as TMDB or a webhook URL. Only the domains listed in the `plugins.http.allowedDomains` setting are reachable from plugins. Add a domain there only when a plugin needs it.
 
-An installed plugin whose catalog offers a newer release is marked **update available** — installing it replaces the current copy and reloads it. Opening a plugin also shows its **revision history**: every release the catalog still hosts, newest first, each installable. Installing an older version from that list is the rollback path — the server keeps only the installed copy on disk, so rollbacks come from the catalog, not from a local backup.
+## Uninstall a plugin
 
-### Repositories
-
-**Repositories** manage where catalogs come from. Each entry is a URL serving a `reelvault-catalog.json`.
-
-- **Add** your own catalog URL.
-- **Refresh** re-fetches a manifest immediately.
-- **Private repositories** — attach an access token; it is encrypted at rest and never returned by the API.
-
-To publish your own catalog, see [Publishing & catalogs](/plugins/publishing).
-
-## Installing an uploaded archive
-
-For a plugin you built or downloaded as a `.zip`, `.tar` or `.tar.gz`, use **Upload**. An upload has no catalog checksum, so the server validates the manifest and the unpacked layout instead. Uploaded plugins land in the plugins folder **but stay unloaded until you press Reload all** (or restart the server).
-
-## If a plugin fails to load
-
-The Installed list shows the failure phase and the error. The usual causes are a capability the plugin uses but did not declare, a manifest that fails validation, or a missing entry file. The plugin is left disabled rather than crashing the server; fix it and reload.
-
-## Best plugins to start with
-
-- **TMDB** and **OMDb** — metadata, so titles get artwork and descriptions.
-- **Media Requests** — let users ask for titles that are not in the library yet.
-- **Webhooks** — send events to Discord, Telegram or your own endpoint.
-
-See [Bundled plugins](/plugins/examples) for the full first-party set.
+Uninstalling keeps a backup of the plugin's settings. Install the same plugin again, and the settings come back.
 
 ## Next steps
 
-- [Artwork & descriptions](/guide/metadata) — put those metadata providers to work.
-- [Background jobs](/guide/tasks-and-workers) — the work plugins can schedule.
-- [Manifest & capabilities](/plugins/manifest) — for plugin authors.
+- [Artwork & descriptions](/guide/metadata): set up TMDB or OMDb.
+- [Plugins for developers](/plugins/getting-started): build your own.

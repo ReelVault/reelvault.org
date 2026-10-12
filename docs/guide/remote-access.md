@@ -1,99 +1,75 @@
 ---
-title: Remote access & TLS
-description: Expose your server beyond the local network safely — reverse proxy, HTTPS, and the settings that matter.
+title: Remote access & HTTPS
+description: Reach ReelVault from outside your home safely, with a VPN or a reverse proxy with HTTPS.
 outline: [2, 3]
 ---
 
-# Remote access & TLS
-
-::: warning For server administrators
-This page involves network settings. If you only watch at home, you do not need it. To watch on the road the easy way, start with the VPN option in [Watching away from home](/guide/website#watching-away-from-home).
-:::
+# Remote access & HTTPS
 
 ::: tip In short
-On your local network, one setting is enough: `APP_HOST=0.0.0.0`. To reach the server from the internet, put it behind a **reverse proxy** with HTTPS — and only after first-run setup is complete (or with a setup token enabled).
+The safest way to watch from outside is a **VPN** such as Tailscale. To publish ReelVault on a domain, put a **reverse proxy with HTTPS** in front of it, and set four environment variables.
 :::
 
-By default a ReelVault server only listens on the machine it runs on. You decide how far to open it up.
+## Option 1: a VPN (recommended)
 
-## On the local network
+Install [Tailscale](https://tailscale.com) or WireGuard on your server and on your phone. Your phone reaches ReelVault as if it were at home, and nothing is open to the internet.
 
-The simplest setup: let the server listen on all interfaces.
+If you use Tailscale, add the server's Tailscale address to the allowed origins (see below), so that it can sign you in.
 
-```bash
-APP_HOST=0.0.0.0
-```
+## Option 2: a domain with HTTPS
 
-Any device on the same network can then reach `http://<your-host>:3030`. Localhost, private network ranges (`192.168.x.x`, `10.x.x.x`, `172.16–31.x.x`) and `.lan` / `.local` domains are allowed automatically, so the client works without extra configuration. The installers do this for you — `install.sh --remote` on Linux, `install.ps1 -Remote` on Windows (the Docker image always listens on all interfaces).
+Use a reverse proxy, such as Caddy, nginx or Traefik. It receives HTTPS connections and passes them to ReelVault on port 3030.
 
-If the machine has a hostname (for example `reelvault.lan`), set `APP_PUBLIC_URL` to it so generated links and sign-in callbacks point at the right place.
+This example uses Caddy, which gets the HTTPS certificate by itself:
 
-## Exposing it to the internet
-
-::: warning Never expose an unconfigured server
-Put it behind a reverse proxy and terminate HTTPS there — do not expose port 3030 directly. Do this **after** first-run setup is complete, or enable a setup token first (`SETUP_TOKEN_ENABLED=true`). On an unconfigured server, anyone who reaches the setup wizard could create the administrator account.
-:::
-
-A **reverse proxy** is a small web server that sits in front of ReelVault, adds HTTPS and a domain name, and forwards requests to the app. A typical nginx site:
-
-```nginx
-server {
-    listen 443 ssl;
-    server_name media.example.com;
-
-    location / {
-        proxy_pass http://127.0.0.1:3030;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-
-        # WebSocket (realtime events)
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-    }
+```text
+# Caddyfile
+reelvault.example.com {
+    reverse_proxy 127.0.0.1:3030
 }
 ```
 
-Then set:
+Then set these variables for ReelVault:
 
-| Variable | Value | Why |
-|---|---|---|
-| `APP_PUBLIC_URL` | `https://media.example.com` | Correct links and sign-in callbacks. |
-| `APP_SECURE` | `true` | Cookies are marked `Secure`, so they only travel over HTTPS. |
-| `APP_TRUSTED_PROXY_COUNT` | `1` | Trust exactly one proxy for `X-Forwarded-For` — the client IP is used for rate limiting and the audit log. Increase only if you have a CDN in front. |
-| `APP_ALLOWED_ORIGINS` | your domain, if needed | Usually unnecessary; add it if the browser origin differs from the server URL. |
+```bash
+APP_PUBLIC_URL=https://reelvault.example.com
+APP_ALLOWED_ORIGINS=https://reelvault.example.com
+APP_SECURE=true
+APP_TRUSTED_PROXY_COUNT=1
+```
 
-::: tip Do not drop the WebSocket upgrade
-Without it, playback controls and live updates fall back to polling or stop working.
+| Variable | What it does |
+|---|---|
+| `APP_PUBLIC_URL` | The address people use to reach ReelVault |
+| `APP_ALLOWED_ORIGINS` | Extra addresses allowed to use the API, separated by commas. Your local network and `localhost` are allowed already |
+| `APP_SECURE` | Set to `true` when people reach ReelVault over HTTPS |
+| `APP_TRUSTED_PROXY_COUNT` | How many proxies stand in front of ReelVault. Use `1` for one nginx, Caddy or Traefik. The default `0` ignores proxy headers |
+
+Only set `APP_COOKIE_DOMAIN` if your proxy changes the `Origin` header. Most setups do not need it.
+
+::: warning Use HTTPS on the internet
+Never publish ReelVault on the internet over plain HTTP. Passwords and sessions would travel unprotected.
 :::
 
-If your proxy rewrites or drops the `Origin` header, set `APP_COOKIE_DOMAIN` as well — otherwise leave it alone, since the server works it out automatically.
+## Before you open it to the internet
+
+1. **Turn on a setup token** if the first administrator account does not exist yet. See [First-run setup](/guide/first-run).
+2. **Use strong passwords** and turn on two-factor authentication for every admin account.
+3. **Keep the server updated.** See [Backups & upgrades](/guide/maintenance).
+4. **Keep the login limits.** After 10 failed sign-ins on one account (`REELVAULT_LOGIN_ACCOUNT_MAX_ATTEMPTS`), further attempts are refused for a while. Leave the default unless you have a reason to change it.
+
+## Check the network settings
+
+By default, the installers listen only on your own computer. The `--remote` and `-Remote` options open ReelVault to your network.
 
 <Screenshot
-  caption="Admin → Server settings → Network"
-  hint="Allowed origins, automatic trust for local networks, and the Remote access card with copy-ready proxy configs."
-  src="/screenshots/admin-network.png"
-  alt="The Network settings tab with allowed origins, automatic trust for local networks and the remote access readiness card"
-/>
-
-## Check your setup
-
-<Screenshot
-  caption="Remote-access diagnostics"
-  hint="Admin → Server settings → Network: public URL, HTTPS, bind address, trusted proxies and ready-to-copy proxy configs."
+  caption="Admin → Remote access"
+  hint="Remote access settings in the admin panel."
   src="/screenshots/admin-remote-access.png"
-  alt="The remote access card with public address, HTTPS, server binding, trusted proxies and nginx/Caddy snippets"
+  alt="The Admin Remote access page"
 />
-
-**Admin → Server settings → Network** includes a **Remote access** card: it inspects the bind address, the public URL, allowed origins and proxy settings, and tells you what a client outside your network would experience. It also generates reverse-proxy snippets for Caddy and nginx. Run it before you take the server public.
-
-## A safer default
-
-If you only need access for a few people, a VPN is less work and less risk than publishing the server: WireGuard, Tailscale and similar tools give every device a private address that reaches the local-network setup above. Nothing is exposed to the public internet, and you keep plain `http://` on the tunnel.
 
 ## Next steps
 
-- [Backups & upgrades](/guide/maintenance)
-- [Diagnostics & logs](/guide/diagnostics)
-- [Troubleshooting](/guide/troubleshooting)
+- [Web app](/guide/website): connect from phones and other devices.
+- [Configuration](/guide/configuration): all environment variables.

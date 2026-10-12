@@ -1,80 +1,53 @@
 ---
 title: Glossary
-description: The words these docs use, explained in plain language.
+description: The words ReelVault uses, explained in plain language.
 outline: [2, 3]
 ---
 
 # Glossary
 
-Terms that show up across the guide, explained without assuming you already know them. If a page uses a word you do not recognise, it is probably here.
+**Account.** A login. An account has one or more profiles.
 
-## Media & playback
+**Admin.** An account with access to the admin panel, which manages libraries, plugins, settings and other accounts.
 
-**Library** — a set of folders you tell ReelVault to watch, marked as either movies or TV shows. Each library is scanned and identified on its own.
+**Audit log.** A record of changes made by administrators, with the time and the person.
 
-**Title** — a recognised movie or show, with its artwork, plot, cast and ratings.
+**Backup code.** A one-time code for signing in when your authenticator app is not available.
 
-**Direct play** — streaming a file exactly as it is. The cheapest option; the server just sends the bytes.
+**Container.** A packaged, isolated copy of ReelVault, run with Docker or Podman.
 
-**Remux** — repackaging a file into a different wrapper without changing the video or audio. Used when the device understands the tracks but not the file format.
+**Continue watching.** Titles you have started but not finished. Hiding one keeps your place in it.
 
-**Transcode** — decoding and re-encoding the video or audio on the fly. The heaviest option, used only when the device cannot play the original.
+**Conversion.** Changing a video so that your device can play it. Also called transcoding. See [Transcoding](/guide/transcoding).
 
-**Codec** — the format a video or audio track is stored in (H.264, HEVC, AV1, AAC…). A device has to support the codec to play it.
+**Direct play.** Playing a file exactly as it is stored, with no conversion.
 
-**Container** — the file wrapper that holds the tracks (MP4, MKV, WebM…). Not to be confused with a Docker container below.
+**Environment variable.** A setting ReelVault reads when it starts, such as `APP_PORT`. See [Configuration](/guide/configuration).
 
-**HLS** — the streaming format the player receives: a playlist plus short segments. It is what makes seeking and remote playback work. You never deal with it directly.
+**Library.** A set of folders of one type, movies or TV shows, that ReelVault scans. See [Adding your media](/guide/libraries).
 
-**ffmpeg / ffprobe** — the tools ReelVault uses to convert files and to inspect them. They come bundled with the installers and images.
+**Metadata provider.** A source of posters, descriptions and ratings, such as TMDB or OMDb. Providers are plugins. See [Artwork & descriptions](/guide/metadata).
 
-**Hardware acceleration** — using a graphics card (GPU) to do the converting instead of the processor (CPU). Faster and lighter; optional.
+**Needs attention.** Files that the scan could not match. You can fix or ignore them. See [Adding your media](/guide/libraries#needs-attention).
 
-**HDR / tone-mapping** — a very wide range of brightness and colour. If your screen cannot show HDR, the server converts it down to SDR, which always needs a transcode.
+**NFO.** A metadata file in XML format, used by Kodi and Jellyfin. ReelVault can read and write these next to your media. See [Adding your media](/guide/libraries#advanced-write-metadata-next-to-your-files).
 
-**Trickplay** — the little thumbnail previews that appear when you drag along the timeline.
+**Plugin.** An add-on that extends ReelVault. Install it from **Admin → Plugins**. See [Installing plugins](/guide/plugins).
 
-**Marker** — a saved timestamp range for an intro, recap or credits, so the player can offer a "Skip" button.
+**Profile.** A viewer inside an account, with its own progress, watchlist and preferences.
 
-**Sidecar / NFO** — a small metadata file saved next to your media instead of inside ReelVault's database. Useful if you also use other media servers.
+**Quick connect.** Signing in on a device without a keyboard, by entering a short code on a device you are already signed in on.
 
-## Your account & viewing
+**Reverse proxy.** A server, such as Caddy or nginx, that receives web traffic and passes it to ReelVault. Used for HTTPS. See [Remote access & HTTPS](/guide/remote-access).
 
-**Account** — someone who can sign in, with an email, a password and a role.
+**Scan.** Looking through a library's folders to find new and changed files.
 
-**Profile** — a viewing identity inside an account, with its own resume points, watchlist and preferences. One account can hold several, like profiles on a streaming service.
+**Setup token.** A secret that protects the first administrator account from strangers. See [First-run setup](/guide/first-run).
 
-**Administrator** — an account that can open the admin panel and change the server. Regular users can watch and keep their own lists, but cannot change settings.
+**Sidecar.** A metadata file that sits next to a media file, for example `movie.nfo`.
 
-**Session** — an active playback, or a signed-in device. Which one is meant is usually clear from the context.
+**Trickplay.** Thumbnails of the video that appear when you hover over the timeline.
 
-**Admin panel** — the part of the app, behind the **Admin** button, where the server is configured. You only need it if you look after the server.
+**Two-factor authentication (2FA).** A second check when you sign in, a code from an authenticator app. See [Users & profiles](/guide/users-and-profiles#two-factor-authentication).
 
-## Running the server
-
-**Environment variable** — a setting passed to the server when it starts, written as a name and a value (for example `APP_PORT=3030`). Covered in [Server configuration](/guide/configuration).
-
-**ROOT_DIR** — the folder where the server keeps its database, secrets, plugins and cached images. Your media is separate and is never moved.
-
-**Bind address** — which network addresses the server listens on. The default only listens on the machine itself.
-
-**Reverse proxy** — a separate web server that sits in front of ReelVault, usually to add HTTPS and a real domain name. Only needed for access from the internet.
-
-**TLS / HTTPS** — the encryption that makes a padlock appear in the browser. Required before exposing a server to the internet.
-
-**Worker / job** — background work that is not part of a page request: scanning folders, fetching metadata, generating previews. See [Background jobs](/guide/tasks-and-workers).
-
-**Docker container** — a packaged, self-contained copy of an app. "Run the container" means run ReelVault without installing its pieces by hand.
-
-## Plugins
-
-**Plugin** — an add-on that extends ReelVault: a metadata source, subtitle source, media requests, webhooks, extra pages. Installing one is an administrator action.
-
-**Provider** — a plugin that supplies metadata (artwork, plot, cast) or subtitles, such as TMDB or OMDb. ReelVault ships none by default.
-
-**Catalog** — a list of plugins the server can install from, served as a file from a web address.
-
-## See also
-
-- [What is ReelVault?](/guide/introduction) — the plain-language overview.
-- [Reference glossary](/reference/glossary) — the more technical terms used by plugin and SDK authors.
+**Watchlist.** Titles you want to watch later. Each profile has its own.

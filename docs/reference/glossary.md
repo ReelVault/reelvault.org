@@ -38,7 +38,7 @@ Terms that show up across the guides, explained without assuming you know them a
 
 **Library** — a set of folders with a type (`movies` or `tv_shows`). Each library scans and identifies its own files.
 
-**Metadata item / title** — a recognised movie or show, with its artwork, cast and descriptions.
+**Metadata item / title** — a recognized movie or show, with its artwork, cast and descriptions.
 
 **Provider** — a plugin that supplies metadata or subtitles (TMDB, OMDb, OpenSubtitles…). The server itself ships none.
 

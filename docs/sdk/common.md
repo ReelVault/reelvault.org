@@ -23,7 +23,7 @@ export const MovieDetailSchema = t.Object({
 export type MovieDetail = typeof MovieDetailSchema.static;
 ```
 
-Routes validate with these same schemas, so the types on the wire and the types in your editor cannot disagree. The client imports only the inferred types; the server uses the schemas for runtime validation and OpenAPI generation. "
+Routes validate with these same schemas, so the types on the wire and the types in your editor cannot disagree. The client imports only the inferred types; the server uses the schemas for runtime validation and OpenAPI generation.
 
 ## Importing
 
@@ -49,9 +49,9 @@ The 58 contract files group into themes:
 
 ## Conventions that will bite you
 
-- **Nullable vs optional.** Contracts distinguish "field absent" (`Optional` — not returned) from "field present but empty" (`Nullable` — `null`). Match that in your UI: `undefined` means "not loaded / unknown", `null` means "explicitly empty". "
-- **Field projection.** List endpoints accept a `fields` query parameter. Response types describe the *full* shape, and the client narrows per request through the generic `getAll<F>` methods — see [Resources](/sdk/client/resources). "
-- **Relations carry version fields.** Image-bearing relations (for example `posterImages`) include `imageId` and `updatedAt` so clients can build cache-busting URLs. Whenever you render an image from a contract field, use those. "
-- **Plugin entity types are narrower.** Plugin-facing file types (`PluginMediaFile`, `PluginEpisodeMediaFile`) are kept separate from the full API entities, giving plugins a stable, small view. "
+- **Nullable vs optional.** Contracts distinguish "field absent" (`Optional` — not returned) from "field present but empty" (`Nullable` — `null`). Match that in your UI: `undefined` means "not loaded / unknown", `null` means "explicitly empty".
+- **Field projection.** List endpoints accept a `fields` query parameter. Response types describe the *full* shape, and the client narrows per request through the generic `getAll<F>` methods — see [Resources](/sdk/client/resources).
+- **Relations carry version fields.** Image-bearing relations (for example `posterImages`) include `imageId` and `updatedAt` so clients can build cache-busting URLs. Whenever you render an image from a contract field, use those.
+- **Plugin entity types are narrower.** Plugin-facing file types (`PluginMediaFile`, `PluginEpisodeMediaFile`) are kept separate from the full API entities, giving plugins a stable, small view.
 
-Everything in `common` is public API. Renaming or reshaping a contract is a breaking change for every client and plugin, so treat it like a versioned interface. "
+Everything in `common` is public API. Renaming or reshaping a contract is a breaking change for every client and plugin, so treat it like a versioned interface.

@@ -102,4 +102,4 @@ api.auth.quickConnectAuthorize(code)  // on the signed-in device → approve the
 api.auth.quickConnectRedeem(code)     // on the new device → LoginResponse
 ```
 
-First-admin creation during server setup goes through `api.setup.getStatus()` / `api.setup.createAdmin(...)` with the `x-setup-token` header — see [Getting started](/guide/getting-started#first-run-setup).
+First-admin creation during server setup goes through `api.setup.getStatus()` / `api.setup.createAdmin(...)` with the `x-setup-token` header — see [First-run setup](/guide/first-run#1-create-the-administrator).

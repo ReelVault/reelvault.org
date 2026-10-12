@@ -1,58 +1,46 @@
 ---
-title: Self-hosting ReelVault
-description: Choose your path — just watch, or run and maintain the server. No programming knowledge needed.
+title: Self-hosting guide
+description: Install, set up and run ReelVault on your own hardware, step by step.
 outline: [2, 3]
 ---
 
-# Self-hosting ReelVault
+# Self-hosting guide
 
-ReelVault is a media server you run yourself. It turns your folders of movies and shows into a library you can browse and stream — with posters, descriptions, subtitles and resume. This section is for **anyone running or using their own server**, and you do not need to be a programmer to follow it.
-
-::: tip Two ways in
-- **I just want to watch.** Install it, add your media, connect a device — then ignore everything about servers and settings.
-- **I run the server.** The same steps, plus the clearly separated **Administration** group for configuration, remote access, backups and logs.
+::: tip New here?
+Start with [Install & run](/guide/getting-started), then follow the steps in order. Each page is short and has a *In short* summary at the top.
 :::
 
-## Quick start
+## 1. Get started
 
-Four steps take you from nothing to watching:
+1. [What is ReelVault?](/guide/introduction): what it does and what you need.
+2. [Install & run](/guide/getting-started): Docker, an installer or a portable archive.
+3. [First-run setup](/guide/first-run): your administrator account and your first profile.
+4. [Web app](/guide/website): watch on your phone, tablet or computer.
 
-1. **[Install & run](/guide/getting-started)** — one command with Docker, or an installer for Windows and Linux.
-2. **[First-run setup](/guide/first-run)** — create your administrator account and first profile.
-3. **[Adding your media](/guide/libraries)** — point ReelVault at the folders that hold your files.
-4. **[Web & desktop clients](/guide/website)** — open it in a browser or the desktop app.
+## 2. Build your library
 
-That is enough to start watching. Everything else is optional.
+1. [Adding your media](/guide/libraries): create libraries and scan them.
+2. [Naming your media](/guide/naming-your-media): the file names that match best.
+3. [Artwork & descriptions](/guide/metadata): install TMDB or OMDb, and fix wrong matches.
+4. [Installing plugins](/guide/plugins): extend ReelVault.
 
-## I just want to watch
+## 3. Manage people and playback
 
-- [Adding your media](/guide/libraries) — where your files live and how they get scanned.
-- [Naming your media](/guide/naming-your-media) — name files so they match correctly.
-- [Artwork & descriptions](/guide/metadata) — how titles get posters, plots and ratings.
-- [Playback & quality](/guide/playback) — quality, subtitles, resume and skip markers.
-- [Users & profiles](/guide/users-and-profiles) — separate viewing identities for a household.
-- [Installing plugins](/guide/plugins) — extras like metadata sources and media requests.
-- [FAQ](/guide/faq) and the [Glossary](/guide/glossary) of plain-language terms.
+- [Users & profiles](/guide/users-and-profiles): accounts, profiles, PINs and 2FA.
+- [Playback & quality](/guide/playback): how files play, and the settings for each profile.
 
-## I run the server
+## 4. Run it well
 
-Everything in **Administration** is optional and aimed at whoever looks after the machine. You can safely skip it until you need it.
+- [Configuration](/guide/configuration): settings and environment variables.
+- [Remote access & HTTPS](/guide/remote-access): reach ReelVault from outside your home.
+- [Transcoding & hardware](/guide/transcoding): conversion, graphics cards and stream limits.
+- [Backups & upgrades](/guide/maintenance): update safely and restore a backup.
+- [Background jobs](/guide/tasks-and-workers): scans, previews and downloads.
+- [Diagnostics & logs](/guide/diagnostics): logs, resource use and the audit log.
 
-- [Server configuration](/guide/configuration) — the settings you can change from the admin panel.
-- [Remote access & TLS](/guide/remote-access) — reach the server from outside your home, safely.
-- [Backups & upgrades](/guide/maintenance) — protect your data and update without losing it.
-- [Background jobs](/guide/tasks-and-workers) — scanning, metadata refresh and other background work.
-- [Diagnostics & logs](/guide/diagnostics) — dashboards, resources and logs.
-- [Transcoding & hardware](/guide/transcoding) — get the most out of your CPU or GPU.
-- [Run from source](/guide/from-source) — for developers who want to build it themselves.
+## Help
 
-## Where to go next
-
-- [What is ReelVault?](/guide/introduction) — the plain-language overview of what it does and how the pieces fit.
-- [Develop](/sdk/) — the SDK and writing plugins, for developers.
-
-## Getting help
-
-- **Something is wrong?** Start with [Troubleshooting](/guide/troubleshooting) and the [FAQ](/guide/faq).
-- **Found a bug or have an idea?** Open an issue on the matching repository — see [Reporting a bug](/guide/troubleshooting#reporting-a-bug).
-- **Spotted a mistake in these docs?** Every page has an **Edit this page on GitHub** link at the bottom.
+- [Troubleshooting](/guide/troubleshooting): common problems and fixes.
+- [FAQ](/guide/faq): quick answers.
+- [Glossary](/guide/glossary): the words ReelVault uses.
+- [Run from source](/guide/from-source): for developers.

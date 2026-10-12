@@ -63,7 +63,17 @@ export default definePlugin(config, {
 | `select` | `field.select` | dropdown | `options: { label, value }[]`, `default` |
 | `secret` | `field.secret` | masked input | `default`, `required` |
 
-All fields accept `label` and optional `description`.
+All fields accept `label` and optional `description`. Both take plain text or a locale map, the same as UI text, and so do select option labels:
+
+```ts
+language: field.string({
+  label: { en: "Language", pl: "Język" },
+  description: { en: "Metadata language.", pl: "Język metadanych." },
+  default: "en-US",
+}),
+```
+
+The admin form shows the text in the active language, then the first available translation.
 
 ## Read it in your plugin
 
@@ -86,3 +96,15 @@ Better: hand `host.config` to your provider's `initialize(context)` — provider
 ## Where the files live
 
 Values are stored server-side per plugin in `config.json`. The admin edits them under the plugin's settings entry; `host.config` reflects the current values at `setup` time. Restart-free reloads (`POST /v1/admin/plugins/reload`) re-run `setup` with fresh values. Saving merges the patch into the stored values, so a redacted secret left untouched by the form keeps its value on disk.
+
+## Reset, export and import (1.3.0)
+
+Administrators can manage a plugin's configuration as a whole:
+
+| Action | Endpoint | Notes |
+|---|---|---|
+| Reset | `POST /admin/plugins/:id/config/reset` | Restores defaults for one field or all fields |
+| Export | `GET /admin/plugins/:id/config/export` | Never includes secret fields |
+| Import | `POST /admin/plugins/:id/config/import` | Never overwrites a secret |
+
+Uninstalling a plugin keeps a backup of its configuration. Installing the same plugin again restores it.

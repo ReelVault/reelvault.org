@@ -1,51 +1,82 @@
 ---
 title: Run from source
-description: Build and run ReelVault from the source repository — for developers and tinkerers.
+description: Run the ReelVault server and the web app from their source code for development.
 outline: [2, 3]
 ---
 
 # Run from source
 
-::: warning For developers
-This page assumes you are comfortable with a terminal, Git and [Bun](https://bun.sh). If you just want to run ReelVault, use [Install & run](/guide/getting-started) instead — Docker or an installer is far easier.
+::: tip For developers
+If you only want to use ReelVault, [install it](/guide/getting-started) instead. Running from source is for development and for running the latest code.
 :::
-
-A source checkout gives you the server and the API, but **not** the bundled web client — that lives in a separate repository. It is the right path only if you want to change the server itself.
 
 ## What you need
 
-- [Bun](https://bun.sh) installed.
-- [ffmpeg and ffprobe](https://ffmpeg.org) on your `PATH` — the installers and images provide these for you, but a source checkout does not.
-- Git.
+- [Bun](https://bun.sh), the latest version
+- [ffmpeg](https://ffmpeg.org/download.html) with `ffprobe`, on your `PATH`
+- [Git](https://git-scm.com)
 
-## Run it
+## 1. Run the server
 
 ```bash
 git clone https://github.com/ReelVault/reelvault.git
 cd reelvault
 bun install
-bun dev   # http://localhost:3030 — API only, no bundled UI
+bun run dev
 ```
 
-Without a `.env` file, the server uses port `3030`, stores its data in `./data`, and writes auto-generated secrets to `data/secrets.env` with `0600` permissions on first boot.
+Open http://localhost:3030. The server reloads when you change its code. Its data is kept in `./data`.
 
-## The web client is separate
+## 2. Run the web app
 
-The browser and desktop app live in the [website](https://github.com/ReelVault/website) repository. Its README covers the dev server (port `3000`, proxying `/v1` and `/api` to `:3030`) and the desktop build. The client talks to the server through the typed SDK — see the [SDK overview](/sdk/).
-
-## Server commands
+In a second terminal:
 
 ```bash
-bun dev              # watch mode
-bun start            # production start
-bun test             # test suite
-bun run check-types  # tsc --noEmit
-bun run db:migrate   # apply database migrations
-bun run build-sdk    # build the @reelvault/sdk package
+git clone https://github.com/ReelVault/website.git
+cd website
+bun install
+bun run dev
 ```
+
+Open the address that Vite prints, usually http://localhost:3001.
+
+If your server does not run on `localhost:3030`, create a `.env` file in the `website` folder:
+
+```bash
+VITE_REELVAULT_API_URL=http://192.168.1.20:3030
+```
+
+To serve the built web app from the server instead, run `bun run build` in `website`, then set `APP_WEB_DIST` to its `dist` folder before you start the server.
+
+## Server maintenance commands
+
+Run these in the `reelvault` folder:
+
+| Command | What it does |
+|---|---|
+| `bun run doctor` | Checks Bun, ffmpeg, the data folder, the database and the web UI |
+| `bun run admin:reset-password <email>` | Resets a password when nobody can sign in |
+| `bun run db:check` | Runs an integrity check on the database |
+| `bun run db:backup` | Creates a backup in the backups folder |
+| `bun run db:vacuum` | Compacts the database. Stop the server first |
+
+See [Backups & upgrades](/guide/maintenance) and [Users & profiles](/guide/users-and-profiles#lost-password).
+
+## Before you send a change
+
+Each repository has the same checks. Run them from the repository's root:
+
+```bash
+bun run format
+bun run lint
+bun run check-types
+bun run test
+```
+
+Read the repository's `CONTRIBUTING.md` for the full process.
 
 ## Next steps
 
-- [Server configuration](/guide/configuration) — environment variables and settings.
-- [Backups & upgrades](/guide/maintenance) — upgrading a source checkout.
-- [Develop](/sdk/) — the SDK and plugins.
+- [Configuration](/guide/configuration): the environment variables and settings.
+- [SDK](/sdk/): build your own app on the API.
+- [Plugins for developers](/plugins/getting-started): write a plugin.

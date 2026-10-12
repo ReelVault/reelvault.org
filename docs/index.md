@@ -1,53 +1,53 @@
 ---
 layout: home
 title: ReelVault Documentation
-description: Self-hosted media server — run it, use it, and extend it.
+description: ReelVault is a self-hosted media server. Install it, use it and extend it.
 
 hero:
   name: "ReelVault"
   text: "Your media, on your hardware"
-  tagline: Organize your movie & TV library, stream it to any screen in your home, and add extras with plugins. No programming required.
+  tagline: Build a library from your movies and shows, watch them on any screen at home, and add features with plugins. Version 1.3.0.
   image:
     src: /screenshots/dashboard.webp
-    alt: The ReelVault web client — a movie dashboard with a featured title, posters and resume
+    alt: The ReelVault dashboard
   actions:
     - theme: brand
-      text: Install & run
+      text: Install ReelVault
       link: /guide/getting-started
     - theme: alt
-      text: Self-hosting guide
-      link: /guide/
+      text: What is new in 1.3
+      link: /guide/whats-new
     - theme: alt
       text: For developers
       link: /sdk/
 
 features:
   - icon: 🖥️
-    title: Easy to run
-    details: Install with Docker or an installer, add your libraries, set up profiles, and start watching. No prior media-server or programming experience assumed.
+    title: Install in one command
+    details: Use an installer for Windows or Linux, or run the Docker image. The setup wizard creates your administrator account.
     link: /guide/getting-started
-    linkText: Install & run
+    linkText: Install
   - icon: 🎬
-    title: Streaming that adapts
-    details: Direct play or repackage whenever possible, on-the-fly conversion when it is not, hardware acceleration, HDR handling, subtitles, markers and resume.
+    title: Plays what your device supports
+    details: Files play untouched whenever your device can handle them. The server converts only when it has to, and uses your graphics card if it can.
     link: /guide/playback
-    linkText: How playback works
+    linkText: Playback
   - icon: 🧩
-    title: Plugins for everything
-    details: Metadata and subtitle sources, requests, webhooks, access policies, background jobs and UI surfaces that render in the client with no rebuild.
+    title: Plugins from the admin panel
+    details: Metadata, subtitles, media requests, webhooks and more. Install and update them without rebuilding anything.
     link: /guide/plugins
-    linkText: Add plugins
+    linkText: Plugins
   - icon: 👨‍👩‍👧
-    title: Made for a household
-    details: Accounts and viewing profiles, each with its own resume points, watchlist, ratings and audio/subtitle preferences. Optional PINs for kids' profiles.
+    title: One account, many profiles
+    details: Each profile keeps its own progress, watchlist and preferences. Protect a profile with a PIN.
     link: /guide/users-and-profiles
-    linkText: Users & profiles
+    linkText: Profiles
 ---
 
 ## For developers
 
-Building on ReelVault? The SDK is a typed TypeScript package, and plugins run inside the server with a documented host API.
+Build on ReelVault with the typed TypeScript SDK, or write a plugin that runs inside the server.
 
-- [SDK overview](/sdk/) — the package, its entry points and how to consume it.
-- [Write a plugin](/plugins/getting-started) — from an empty folder to a published plugin.
-- [Reference](/reference/) — exact signatures for the client, host and UI.
+- [SDK overview](/sdk/): the `@reelvault/sdk` package and its entry points.
+- [Write a plugin](/plugins/getting-started): from an empty folder to a published plugin.
+- [Reference](/reference/): exact signatures for the client, the plugin host and the UI kit.

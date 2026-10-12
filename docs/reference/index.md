@@ -26,6 +26,17 @@ Everything here is derived from the TypeScript sources of the [`ReelVault/sdk`](
 - **Capability** names (`metadataProvider`, `jobs`, …) gate which `host.*` namespaces a plugin may touch. They are the only gate and are declared in `plugin.json` — see [Manifest](/plugins/manifest).
 - Limits (sizes, quotas, timeouts) come from the server's own constants and are enforced at runtime.
 
+## Registration limits
+
+A plugin may register at most these items. Past a cap, the plugin fails to load with a `plugin.registration_limit.*` error code instead of growing the server's tables without bound.
+
+| Item | Limit |
+|---|---|
+| HTTP routes | 64 |
+| Background jobs | 32 |
+| Scheduled tasks | 32 |
+| Metadata, subtitle and media-analyzer providers | 128 |
+
 ## See also
 
 - [SDK overview](/sdk/) — how the package is structured and consumed.

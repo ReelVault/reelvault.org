@@ -131,6 +131,18 @@ await host.notifications.create({
 
 Notifications are persisted, attributed to your plugin, and delivered over realtime to connected clients. Requires the `notification` capability; you can also observe `notification.created` like any other event.
 
+To tell every administrator at once, use `createForAdmins` (1.3.0). It takes the same fields, except `userId`:
+
+```ts
+await host.notifications.createForAdmins({
+  type: "bug.reported",
+  title: "New bug report",
+  link: "/admin/plugins",
+});
+```
+
+Each recipient counts against the plugin's daily notification limit. If one delivery fails, the others still go out, and the first failure is reported back to your plugin.
+
 ## Realtime
 
 For ephemeral push (live dashboards, presence) use [`host.realtime`](/plugins/host-api#hostrealtime) — `broadcast` / `sendToUser` / `sendToProfile` / `sendToSession`. Prefer notifications when the message should survive the socket.

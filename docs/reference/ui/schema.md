@@ -50,6 +50,12 @@ Each node has a `type` discriminant.
 | `badge` | `{ text, variant?: "default" \| "secondary" \| "outline" \| "destructive", icon? }` |
 | `alert` | `{ title?, description?, variant?: "default" \| "destructive" }` |
 
+`code` (1.3.0) shows read-only, preformatted text. It keeps its line breaks and scrolls:
+
+```ts
+{ type: "code", text: PluginLocalizedText }   // helper: code(value) from @reelvault/sdk/ui/schema
+```
+
 ### Data display
 
 | Node | Shape |

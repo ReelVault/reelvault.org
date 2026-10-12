@@ -25,15 +25,15 @@ A catalog is any static URL serving `reelvault-catalog.json` (`apiVersion: 1`):
 		{
 			"id": "org.reelvault.tmdb",
 			"name": "TMDB Metadata Provider",
-			"version": "1.2.0",
+			"version": "1.3.0",
 			"description": "Metadata provider backed by The Movie Database API.",
 			"category": "metadata",
 			"homepage": "https://github.com/ReelVault/plugins/tree/main/plugins/tmdb",
 			"iconUrl": "https://…/tmdb.png",
 			"changelog": "Added poster ranking.",
 			"date": "2026-09-01",
-			"minServerVersion": "1.2.0",
-			"downloadUrl": "https://…/tmdb-1.2.0.zip",
+			"minServerVersion": "1.3.0",
+			"downloadUrl": "https://…/tmdb-1.3.0.zip",
 			"checksum": "sha256-<hex of the archive>",
 			"capabilities": ["metadataProvider"],
 			"versions": [

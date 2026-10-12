@@ -1,75 +1,100 @@
 ---
 title: Transcoding & hardware
-description: How to get the most out of your CPU or GPU, and the limits that keep playback smooth.
+description: When ReelVault converts video, how to use your graphics card, and how to tune audio and stream limits.
 outline: [2, 3]
 ---
 
 # Transcoding & hardware
 
-::: warning For server administrators
-This page is about the machine doing the work. If you only watch, you never need it — the server picks the right playback method on its own. See [Playback & quality](/guide/playback) for the viewer's side.
+::: tip In short
+Leave hardware acceleration on **auto**. Change it only when conversion is slow or fails.
 :::
 
-When a device cannot play a file as-is, the server converts it on the fly. That is the only heavy thing ReelVault does, so it is worth giving it the right hardware and sensible limits.
+## When conversion happens
+
+ReelVault plays a file as it is whenever your device can handle it. It converts the video only when your device cannot play the file directly, for example when the format or codec is not supported. Conversion uses ffmpeg, which runs on your server.
+
+Conversion is demanding on the processor. A supported graphics card does much of the work instead, which saves time and power.
+
+<Screenshot
+  caption="Admin → Streaming"
+  hint="Hardware acceleration and stream limits."
+  src="/screenshots/admin-streaming.png"
+  alt="The Admin Streaming settings page"
+/>
 
 ## Hardware acceleration
 
-If your machine has a GPU that can encode video, the server uses it for transcodes:
+The setting is `ffmpeg.hwaccel`. The default is `auto`.
 
-- **Intel** — Quick Sync (QSV)
-- **NVIDIA** — NVENC
-- **AMD** — AMF / VA-API
-- **Apple** — VideoToolbox
+| Value | Use it for |
+|---|---|
+| `auto` | The default. ReelVault uses what it finds on your server |
+| `none` | Processor only. Use it when hardware conversion fails |
+| `nvenc` | NVIDIA graphics cards |
+| `vaapi` | Intel and AMD graphics on Linux |
+| `qsv` | Intel Quick Sync |
+| `amf` | AMD graphics on Windows |
+| `videotoolbox` | Apple devices running macOS |
 
-Detection happens per encoder and is verified with a test encode, so an advertised-but-broken encoder does not silently produce garbage. If hardware fails mid-stream, the session falls back to software once.
+When a server has more than one graphics device, pick one with `ffmpeg.hwaccelDevice`. On Linux it is usually a render node, such as `/dev/dri/renderD128`.
 
-Relevant settings in **Admin → Server settings → Streaming**:
+::: details Docker: give the container access to the graphics card
+```yaml
+services:
+  server:
+    devices:
+      - /dev/dri:/dev/dri
+```
+Look for the device with `ls /dev/dri` on the host, then set `ffmpeg.hwaccel` to the matching value.
+:::
 
-- `ffmpeg.hwaccel` — `auto`, a specific engine, or `none` to force software.
-- `ffmpeg.hwaccelDevice` — which device to use when you have more than one GPU.
-- Encoder **preset** and **CRF** — the quality/speed trade-off. Leave `ffmpeg.preset` on `veryfast` unless you know you want otherwise.
+## Audio
 
-**Admin → System resources** shows ffmpeg capabilities and lets you refresh the detection after a driver change.
+| Setting | Default | What it does |
+|---|---|---|
+| `ffmpeg.audioBitrateKbps` | `192` (64 to 512) | Quality of converted audio |
+| `ffmpeg.downmixToStereo` | off | Mixes surround sound down to two channels |
 
-<Screenshot
-  caption="Admin → Server settings → Streaming"
-  hint="The conversion engine, hardware acceleration, preset/quality and session limits."
-  src="/screenshots/admin-streaming.png"
-  alt="The Streaming settings tab with ffmpeg path, preset, quality, hardware acceleration and tone-mapping options"
-/>
+Turn it on for a setup with two speakers or headphones, where surround sound causes problems.
 
-## HDR and tone-mapping
+## Stream limits
 
-The server detects HDR10, Dolby Vision and HLG. HDR sources always transcode, because the output is an SDR stream; tone-mapping converts the colours (`tonemapx` / `zscale`, configurable in `ffmpeg.toneMapping`). If everything you own is SDR, you can ignore this entirely.
+| Setting | What it does |
+|---|---|
+| `stream.maxSessions` | Streams that can play at the same time on the server |
+| `stream.maxSessionsPerUser` | Streams that one user can play at the same time |
+| `stream.maxPerStreamBandwidthKbps` | The highest bitrate of one stream |
+| `stream.inactivityTimeoutMs` | Stops a stream that has been idle this long |
+| `stream.seekDebounceMs` | Waits this long after the last seek before jumping. Default `300` |
+| `stream.hlsMaxMuxingQueueSize` | Raise it (512 to 8192) if a stream stops with *max muxing queue size exceeded* |
 
-## Sessions and limits
+::: tip A stream stops with "max muxing queue size exceeded"?
+Usually the storage is slow. Raise `stream.hlsMaxMuxingQueueSize` in steps, such as 2048, then 4096.
+:::
 
-Every playback is a **session** that ties a viewer to a file and a pipeline. Admins can watch and terminate live sessions from the dashboard.
+## Previews on the timeline
 
-Settings that cap them:
+Trickplay previews are the thumbnails you see when you hover over the timeline. They are generated by the server.
 
-- `stream.maxSessions` — total concurrent streams.
-- `stream.maxSessionsPerUser` — per account.
-- `stream.maxPerStreamBandwidthKbps` — optional per-stream bandwidth ceiling.
-- `stream.inactivityTimeoutMs` — how long a stalled session is kept before it is reaped.
+| Setting | What it does |
+|---|---|
+| `trickplay.maxFramesPerFile` | The most preview frames per file (300 to 5000). Long films keep their previews with a higher value |
+| `system.artifacts.coreMaxStorageGb` | The space limit for previews |
 
-Temporary transcode files live under `$ROOT_DIR/transcodes` and are cleaned up when a session ends and on boot.
+Regenerate previews for a library, a title or a season from the **Trickplay** page in the admin panel.
 
-## Trickplay
+## Check your ffmpeg
 
-Trickplay generates thumbnail sprites so the player shows previews while you scrub. Turn it on per title or across the library in **Admin → Trickplay**; generation runs as background workers and takes a while for a large library.
+From a copy of the server source (see [Run from source](/guide/from-source)), run:
 
-## Getting more out of a small machine
+```bash
+bun run doctor
+```
 
-If the picture stutters or the CPU is pinned:
-
-1. Enable hardware acceleration if your machine supports it.
-2. Use a faster preset (`ultrafast`, `superfast`) or cap the transcode resolution.
-3. Lower worker concurrency so background jobs do not compete with playback — the server also pauses background work automatically under sustained pressure. See [Background jobs](/guide/tasks-and-workers).
-4. Avoid transcoding when possible: a client that direct-plays costs almost nothing.
+It checks ffmpeg and ffprobe, along with other common first-run problems. For a quick check in a terminal, run `ffmpeg -version`.
 
 ## Next steps
 
-- [Playback & quality](/guide/playback) — the viewer's side.
-- [Diagnostics & logs](/guide/diagnostics) — check ffmpeg capabilities and resource pressure.
-- [Server configuration](/guide/configuration) — the full settings list.
+- [Troubleshooting](/guide/troubleshooting): when a stream stops or buffers.
+- [Diagnostics & logs](/guide/diagnostics): download a stream's ffmpeg logs.

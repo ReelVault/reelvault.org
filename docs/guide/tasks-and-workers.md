@@ -1,60 +1,67 @@
 ---
 title: Background jobs
-description: The background queue that scans, probes, refreshes and generates — and how to watch or cancel it.
+description: What runs in the background, how to pause a schedule, retry a failed job and clean up the history.
 outline: [2, 3]
 ---
 
 # Background jobs
 
-::: warning For server administrators
-This page is about work the server does behind the scenes. Watching a movie does not require it.
-:::
-
 ::: tip In short
-Everything ReelVault does that is not a page request — scanning folders, fetching metadata, generating previews — runs through a background queue. Open **Admin → Background jobs** to watch, pause or cancel it.
+Scans, previews, downloads and other slow work run as **jobs** in **Admin → Workers**. You can pause a task's schedule, retry a failed job and clean up old history there.
 :::
-
-Almost everything ReelVault does outside of an active request runs through a background **worker queue**: scanning folders, inspecting files, importing metadata, refreshing images, generating trickplay, sending webhooks, and any jobs plugins register.
-
-Open **Admin → Background jobs** to see it.
 
 <Screenshot
-  caption="Admin → Background jobs"
-  hint="Scheduled jobs, activity and queues, with run and scheduling controls."
+  caption="Admin → Workers"
+  hint="Tasks with their schedules, queues and jobs."
   src="/screenshots/admin-workers.png"
-  alt="The jobs and worker center with scheduled jobs grouped by category, run buttons and an activity tab"
+  alt="The Admin Workers page with tasks and their jobs"
 />
 
-## Jobs and operations
+## What runs in the background
 
-- A **job** is one unit of work — "inspect this file", "refresh this title".
-- An **operation** groups related jobs so you can follow or cancel them together. A library scan, for example, is one operation made of many jobs.
+- **Library scans**, which find new and changed files.
+- **Metadata**, which fetches artwork and descriptions.
+- **Previews**, which generate timeline thumbnails.
+- **Downloads**, which save titles for offline viewing.
+- **Maintenance**, such as clearing old logs and previews.
 
-The queue handles retries, backoff, concurrency limits, progress and cancellation on its own. Jobs that fail after their retries are kept in history with the error, so nothing fails silently.
+## Pause a schedule
 
-## What to do here
+A task can run on a schedule, at startup, on an interval, or daily or weekly. To stop the automatic runs, pause the task. Its queue is kept, and its badge shows that it is paused.
 
-| Task | Where |
-|---|---|
-| Watch current activity and progress | **Workers** — active jobs, by worker |
-| Fix a stuck queue | Pause, resume, cancel a job or a whole operation |
-| Trigger a worker on demand | **Run** on any worker |
-| Inspect history | The history panel, filterable by worker and state |
-| Change concurrency or triggers | **Admin → Server settings → Workers**, or a worker's own settings |
+Manual runs still work while a task is paused. Resuming starts the schedule again from now. The paused time does not run as a backlog.
 
-Scheduled tasks (daily refreshes, weekly cleanups, plugin cron jobs) appear alongside the rest and can be triggered manually for testing.
+## Retry a failed job
 
-## Working with load
+Open the failed job and choose **Retry**. ReelVault queues the job again with the same data, as a new job. The failed one stays in the history, so you can see what went wrong.
 
-The queue stays out of the way: the server sizes worker concurrency to the hardware it detects (CPU cores, memory, even container quotas) and dials it down automatically when the machine is under pressure. If you set concurrency yourself, that value wins — leave it at `0` in the settings to get automatic sizing back.
+## Watchdog notice
 
-If a scan or metadata refresh competes with playback on a small machine, lowering worker concurrency is the quickest fix. The server also pauses background workers under sustained load; playback is protected.
+If the server restarts while a job is running, a watchdog requeues the job. When it has done this since the server started, the workers page shows a notice with the count.
 
-## Plugins
+## Clean up the history
 
-Plugins can register their own jobs and scheduled tasks, which appear in this same dashboard. See [Jobs, events & hooks](/plugins/jobs-and-events) for the authoring side.
+**Purge history** removes old operations and jobs. Before anything is deleted, the dialog shows how many operations and jobs the filter would remove. Check the numbers, then confirm.
+
+## Time limits
+
+Long jobs have a time limit, so one stuck job cannot block the others. The defaults are:
+
+| Setting | Default | What it limits |
+|---|---|---|
+| `workers.definitions.libraryScan.timeoutMs` | 2 hours | One library scan |
+| `workers.definitions.downloadsProcess.timeoutMs` | 2 hours | One download |
+| `scanning.pathScanTimeoutMs` | 2 minutes | Walking one library folder |
+
+`scanning.pathScanTimeoutMs` matters most for network drives. A drive that stops responding is skipped after this time, instead of holding the scan.
+
+## When a scan gets stuck
+
+1. Open **Admin → Workers** and find the scan job.
+2. If it runs far longer than usual, look for errors about that library on the **Logs** page. See [Diagnostics & logs](/guide/diagnostics).
+3. Check the network drive is online. Then retry the job, or start the scan again.
 
 ## Next steps
 
-- [Diagnostics & logs](/guide/diagnostics)
-- [Troubleshooting](/guide/troubleshooting)
+- [Diagnostics & logs](/guide/diagnostics): the log files for background jobs.
+- [Adding your media](/guide/libraries): scanning libraries.

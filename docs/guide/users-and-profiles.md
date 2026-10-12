@@ -1,56 +1,92 @@
 ---
 title: Users & profiles
-description: Accounts, roles, playback profiles, PINs and preferences.
+description: Accounts for everyone in the household, profiles for each viewer, PINs, 2FA and lost passwords.
 outline: [2, 3]
 ---
 
 # Users & profiles
 
 ::: tip In short
-An **account** is someone who can sign in. A **profile** is a viewing identity inside an account, with its own resume points, watchlist and preferences — like profiles on a streaming service. One account can hold several.
+An **account** is a login. A **profile** is a viewer inside an account, with its own progress, watchlist and preferences. One account can have several profiles.
 :::
 
-## Accounts
+<Screenshot
+  caption="Create a profile"
+  hint="Name, avatar and an optional PIN."
+  src="/screenshots/profile-create.png"
+  alt="The create profile page with a name field, avatar and PIN fields"
+/>
 
-Manage them in **Admin → Users**.
+## Accounts and roles
 
-- **Create** a user with a name, email and password.
-- **Roles** — an `admin` account can open the admin panel and change the server; regular users cannot.
-- **Edit** a user, reset their password, or delete them.
-- **Sessions** — every signed-in device is listed; revoke any session individually, or all others at once.
+| Role | Can do |
+|---|---|
+| **Admin** | Everything, including libraries, plugins, settings and other accounts |
+| **User** | Watch, manage their own profiles and preferences, and use their own downloads |
 
-The first administrator is created during [first-run setup](/guide/first-run). They can then create everyone else — or enable self-registration, so people can sign themselves up.
+An admin can also **block** an account. A blocked account cannot sign in until it is unblocked.
 
-### Two-factor authentication
+## Who can create accounts
 
-Each account can enable TOTP from its user settings, and gets backup codes for when the authenticator is unavailable. Admins can also require it for new accounts.
+Self-registration is **off** by default. Only the administrator can create accounts, until an admin turns on registration in **Settings → System** (the `auth.allowRegistration` setting).
 
 ## Profiles
 
-Manage profiles from the profile menu, or from a user in **Admin → Users**.
+1. On the profile picker, choose **Add profile**.
+2. Enter a name and pick an avatar.
+3. Optional: copy the preferences of another profile, or set a PIN.
 
-- **Name and avatar** identify the profile in the interface.
-- **PIN** (4–8 digits) locks a profile so children, roommates or guests cannot open it.
-- **Preferences** — preferred audio and subtitle language, appearance, and playback defaults. The server uses these when choosing tracks.
-- **Watched state, ratings, watchlist and progress** are all per profile, so two people sharing an account do not overwrite each other.
+Switch profiles from the profile picker. Each profile has its own:
 
-<Screenshot
-  caption="Creating a profile"
-  hint="Name, avatar and an optional PIN. PIN-protected profiles ask for it in the profile picker."
-  src="/screenshots/profile-create.png"
-  alt="The new-profile dialog with a name field, an optional PIN field and avatar styles"
-/>
+- continue-watching list and watch history
+- watchlist
+- playback preferences, such as subtitles and quality ([Playback](/guide/playback))
 
-Devices remember the last profile used; the profile picker appears after sign-in.
+### PIN
 
-## Who can do what
+A PIN stops other people from opening a profile.
 
-Regular users can browse, stream, keep a watchlist and request titles (if a plugin like [Media Requests](/plugins/examples) is installed). Anything that changes the server — libraries, providers, users, plugins, logs — is behind the administrator role.
+If you enter a wrong PIN, ReelVault shows how many attempts are left.
 
-For finer rules such as parental controls or watch quotas, an [access-policy plugin](/plugins/access-control) can allow or block a play request. That is a developer topic; see [Access control](/plugins/access-control).
+After 10 wrong PINs within 15 minutes, the profile is locked until the time window passes or the correct PIN is entered. Missing PINs are not counted.
+
+## Quick connect
+
+Use quick connect to sign in on a TV or another device that has no keyboard. The device shows a short code. Enter the code on a device where you are already signed in. Codes expire, so ask for a new one if yours has.
+
+## Two-factor authentication
+
+Each user can turn on 2FA in **Settings**. Keep the backup codes somewhere safe. **Settings** also shows how many backup codes remain, and lets you regenerate them.
+
+An admin can require 2FA for all accounts with `auth.enforceTwoFactor`. This setting cannot be turned on until at least one admin has 2FA enabled, so you cannot lock everyone out.
+
+## Lost password
+
+The server has no email, so a password cannot be reset from the web app. An administrator with access to the server can reset it from the command line:
+
+```bash
+bun run admin:reset-password alex@example.com
+```
+
+Without `--password`, the command generates a password and prints it once. Add `--disable-2fa` if the authenticator app is lost too. All sessions of that user are signed out.
+
+::: info Run it from the server source
+These commands use Bun and the server source. See [Run from source](/guide/from-source) for how to get it.
+:::
+
+If 2FA is enforced and nobody can sign in to switch it off, use the offline command:
+
+```bash
+bun run admin:two-factor-enforcement off
+```
+
+Restart the server afterwards.
+
+## Devices and sessions
+
+The **Devices** page lists where your account is signed in. Changing your password signs out every other device.
 
 ## Next steps
 
-- [Web & desktop clients](/guide/website) — connect more devices.
-- [Playback & quality](/guide/playback) — quality, subtitles and resume.
-- [Remote access & TLS](/guide/remote-access) — for administrators.
+- [Playback](/guide/playback): preferences that each profile keeps.
+- [Troubleshooting](/guide/troubleshooting): when sign-in fails.

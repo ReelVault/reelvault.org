@@ -73,4 +73,4 @@ Method signatures for every resource are in [Client resources](/reference/client
 
 - [Authentication](/sdk/client/authentication) — bearer tokens, cookies, profile scoping.
 - [Errors](/reference/client/errors) — the error hierarchy and retry rules.
-- [Caching, retries & errors](/sdk/client/caching-and-retries) — the behaviour behind these options.
+- [Caching, retries & errors](/sdk/client/caching-and-retries) — the behavior behind these options.

@@ -225,7 +225,13 @@ interface PluginNotification {
 }
 ```
 
-The server caps notifications per plugin per day (default 100).
+The server caps notifications per plugin per day (default 100, set by `plugins.notifications.maxPerDayPerPlugin`, from 0 to 1000).
+
+```ts
+createForAdmins(notification: Omit<PluginNotification, "userId" | "profileId">): Promise<void>  // 1.3.0
+```
+
+`createForAdmins` sends one notification to every administrator. Each recipient counts against the daily limit. A failed recipient does not stop the others; the first failure is reported back to the plugin.
 
 ## `realtime` — *capability `eventHandler`*
 

@@ -10,11 +10,13 @@ A `ReelVaultClient` instance exposes 25 resource clients. Method parameters and 
 
 Collection endpoints share conventions: `getAll` supports pagination (`limit`, `offset` / `page`), sorting and a `fields` projection (request only the relations you need; empty `fields` loads full relations). Methods typed `getAll<F>` are generic over the projected field set, so the returned row type narrows to what you asked for.
 
+Methods marked **1.3** were added in SDK 1.3.0.
+
 ## User & profile
 
 ### `api.auth`
 
-Account lifecycle, sessions, two-factor, Quick Connect — full listing in [Authentication](/sdk/client/authentication#session-management-routes).
+Account lifecycle, sessions, two-factor, Quick Connect — full listing in [Authentication](/sdk/client/authentication#session-management-routes). Version 1.3 adds `changePassword({ currentPassword, newPassword })` **1.3** and `getBackupCodesStatus()` **1.3**, which returns `{ remaining }`.
 
 ### `api.setup`
 
@@ -25,22 +27,22 @@ Account lifecycle, sessions, two-factor, Quick Connect — full listing in [Auth
 
 ### `api.profiles`
 
-Playback profiles (who is watching): `getAll`, `create`, `getById`, `update`, `delete`, `switch`, `getPreferences`, `updatePreferences`, `getPreferenceDefaults`, `resetPreferences`, `uploadAvatar`.
+Playback profiles (who is watching): `getAll`, `create`, `getById`, `update`, `delete`, `switch`, `getPreferences`, `updatePreferences`, `getPreferenceDefaults`, `resetPreferences`, `uploadAvatar`, `getPinStatus(id)` **1.3** (returns `{ hasPin }`, never the PIN).
 
 ### `api.me`
 
 Everything scoped to the current viewer:
 
-- progress & resume: `getContinueWatching`, `getPlaybackProgress`, `updatePlaybackProgress`, `resetPlaybackProgress`
+- progress & resume: `getContinueWatching`, `dismissContinueWatching(metadataId)` **1.3**, `getPlaybackProgress`, `updatePlaybackProgress`, `resetPlaybackProgress(mediaFileId, { scope })` (`scope` is `file` or `title`) **1.3**, `setWatchStateBulk({ mediaFileIds, watched })` **1.3** (up to 500 files)
 - stream preferences: `getStreamPrefs`
 - suggestions: `getPlaybackSuggestions`, `getPlaybackSuggestionsBatch(metadataIds)` (≤50 ids, returns each item's suggestion + watchlist flag)
-- watchlist: `getWatchlist` (pass `hydrate: true` to embed each item's full metadata card in one call), `isInWatchlist`, `addToWatchlist`, `removeFromWatchlist`, `toggleWatchlist`, `getWatchlistStatuses`
+- watchlist: `getWatchlist` (pass `hydrate: true` to embed each item's full metadata card in one call), `isInWatchlist`, `addToWatchlist`, `removeFromWatchlist`, `toggleWatchlist`, `getWatchlistStatuses`, `bulkUpdateWatchlist({ add, remove })` **1.3** (up to 500 titles per list), `clearWatchlist()` **1.3**
 - history & stats: `getWatchedHistory`, `syncWatchedHistory`, `isWatched`, `getInsights`, `getWrapped`, `clearWatchedHistory`
 - ratings: `getRatings`, `rate`, `deleteRating`
 
 ### `api.notifications`
 
-`getAll`, `getUnreadCount`, `markRead`, `markAllRead`.
+`getAll`, `getPage({ page, limit, unreadOnly, type })` **1.3**, `getUnreadCount`, `markRead`, `markAllRead(type?)` (the `type` filter is new in **1.3**), `delete(id)` **1.3**, `deleteMany(ids)` **1.3** (up to 200).
 
 ## Library & files
 
@@ -48,10 +50,17 @@ Everything scoped to the current viewer:
 
 `getAll`, `create`, `getById`, `update`, `delete`, `scan`, `scanPath`, `checkErrors`, `getIgnoredAssets`.
 
+Scan progress and findings **1.3**:
+
+- `getScanProgress()` — queued and running scans, with `progressPercent` (`null` while a scan is still discovering files)
+- `getScanFindings(libraryId, status)` — `active` or `ignored` findings, with counts for both
+- `setScanFindingIgnored(libraryId, { filePath, ignored })` — ignore or restore a finding
+- `getScanFindingCandidates(libraryId, filePath)` — searches the providers for the title in the file name, only when you call it
+
 ### `api.media` (media files)
 
 - retrieval: `getAll`, `getById`
-- artifacts & markers: `getArtifacts`, `getArtifact`, `getAllMarkers`, `getMarkers`, `setMarkers`, `deleteMarkers`
+- artifacts & markers: `getArtifacts`, `getArtifact`, `getAllMarkers` (`type`, `source`, `q`, `page`, `limit` **1.3**), `getMarkers`, `setMarkers`, `deleteMarkers`, `importMarkers(ndjson)` **1.3**
 - maintenance: `refresh`, `refreshAll`, `scan`, `update`, `reassign`, `delete`
 - audits: `getAudit`, `getAuditStatus`
 
@@ -59,7 +68,7 @@ Everything scoped to the current viewer:
 
 ### `api.metadata` (titles)
 
-`getAll`, `getById`, `getDetailsView` (one request for the full details page), `update`, `rematch`, `linkProvider`, `getImageOptions`, `selectImage`, `uploadImage`, `refreshImages`, `merge`, `delete`, `getSimilar`, `searchGlobal` (fuzzy fallback search).
+`getAll`, `getById`, `getDetailsView` (one request for the full details page), `update`, `rematch` (`overwriteLocked` **1.3**), `linkProvider`, `getImageOptions`, `selectImage`, `uploadImage`, `refreshImages`, `merge`, `delete`, `getSimilar`, `searchGlobal` (fuzzy fallback search), `getStatuses()` **1.3** (distinct catalog statuses, such as *Ended*).
 
 ### Entities
 
@@ -96,11 +105,11 @@ The heart of streaming. A session pins a transcode/remux pipeline to one media f
 
 ### `api.subtitles`
 
-Library subtitles: `getAll`, `getById`, `create`, `update`, `delete`, `getContent`; provider-backed search & download: `listProviders`, `searchProviders`, `downloadFromProvider`.
+Library subtitles: `getAll` (with `q` for a text search **1.3**), `getById`, `create`, `update`, `delete`, `getContent`; provider-backed search & download: `listProviders`, `searchProviders`, `downloadFromProvider`.
 
 ### `api.downloads`
 
-Offline copies with server-side quota/retention: `list`, `prepare`, `getStatus`, `getFileUrl`, `remove`.
+Offline copies with server-side quota/retention: `list`, `prepare`, `getStatus`, `getFileUrl`, `remove`, `retry(jobId)` **1.3** (queues a failed or cancelled download again), `cancel(jobId)` **1.3**.
 
 ## Platform
 
@@ -116,9 +125,9 @@ Offline copies with server-side quota/retention: `list`, `prepare`, `getStatus`,
 
 The admin surface is large; grouped highlights:
 
-- system: `getSystemSettings`, `updateSystemSettings`, `resetSystemSettings`, `getAnalytics`, `getStats`, `getCacheStats`, `getLiveActivity`
-- workers & jobs: `getWorkers`, `runWorker`, `runWorkerCategory`, `cancelWorker`, `cancelAllWorkers`, `resumeWorkerOperation`, `updateWorkerTriggers`, `purgeWorkerHistory`, `cancelWorkerJob`, `getWorkerOperations`, `cancelWorkerOperation`, `cancelAllWorkerOperations`
-- users: `getUsers`, `getUser`, `getUserFull`, `createUser`, `updateUser`, `setUserPassword`, `deleteUser`, profile & preference management
+- system: `getSystemSettings`, `updateSystemSettings`, `resetSystemSettings`, `exportSystemSettings()` **1.3**, `importSystemSettings(body)` **1.3**, `getAnalytics`, `getStats`, `getCacheStats`, `getLiveActivity`
+- workers & jobs: `getWorkers`, `runWorker`, `runWorkerCategory`, `cancelWorker`, `cancelAllWorkers`, `resumeWorkerOperation`, `updateWorkerTriggers`, `purgeWorkerHistory`, `cancelWorkerJob`, `getWorkerOperations`, `cancelWorkerOperation`, `cancelAllWorkerOperations`; **1.3**: `setWorkerScheduleEnabled(workerId, enabled)`, `retryWorkerJob(jobId)`, `getWorkerWatchdog()`, `getWorkerJobs({ page, limit, workerId, status })`
+- users: `getUsers` (`role`, `status` filters **1.3**), `getUser`, `getUserFull`, `createUser`, `updateUser`, `setUserPassword`, `deleteUser`, profile & preference management
 - metadata providers: `getMetadataProviderConfigurations`, `updateMetadataProviderConfiguration`, `reorderMetadataProviderConfigurations`
 - ffmpeg: `getFfmpegCapabilities`, `refreshFfmpegCapabilities`
 - plugins & catalog: `getPlugins`, `enablePlugin`, `disablePlugin`, `reloadPlugin`, `reloadPlugins`, `getPluginRepositories`, `createPluginRepository`, `updatePluginRepository`, `deletePluginRepository`, `refreshPluginRepository`, `getPluginCatalog`, `installCatalogPlugin`, `installPluginArchive`, `uninstallPlugin`
@@ -128,9 +137,18 @@ The admin surface is large; grouped highlights:
 
 `installCatalogPlugin` accepts an optional `version` to install — or roll back to — a specific release from the catalog's version history.
 
+Added in **1.3**:
+
+- updates: `getUpdateHistory({ page, limit })`, `cancelUpdate(target)`, `installUpdate(target, { force })`, `rollbackUpdate(target, { force })`
+- plugins: `setPluginsEnabled({ enabled, pluginIds })`, `setPluginPinned(id, pinned)`, `setPluginCsp(id, enabled)`, `resetPluginConfig(id, { keys? })`, `exportPluginConfig(id)`, `importPluginConfig(id, file)`, `getPluginUiSettings`, `updatePluginUiSettings`, `resetPluginUiSettings`
+- database: `getDatabaseMigrations()`, `getDatabaseIntegrity()`, `optimizeDatabase()`, `restoreDatabase(fileName, { force? })`
+- logs, audit and resources: `getAudit({ q })`, `getAuditOptions()`, `getAuditSummary(query)`, `getResources({ hours })`, `getLiveSessionLogUrl(sessionId)`
+- trickplay: `regenerateTrickplay({ scope, id, force? })` (`scope`: `library`, `title`, `season`, or `titles` with `ids`), `getTrickplayRegenerationReport(operationId)`, `getArtifactStats()`, `deleteTrickplay(mediaFileId)`, `deleteTrickplayMany(mediaFileIds)`
+- streams and keys: `terminateLiveStreams({ sessionIds, reason })`, `rotateApiKey(id)`, `updateApiKey(id, { name, expiresAtDays })`
+
 ### `api.health`
 
-`check` — liveness probe.
+`check` — the full subsystem report. **1.3:** `live()` answers while the process runs, and `ready()` answers only while the database responds. Use them for container health checks.
 
 ## Realtime
 
@@ -165,6 +183,7 @@ interface RealtimeEventMessage<TData = unknown> {
 | `playback:progress:updated` | `mediaFileId`, `position`, `duration`, `completed` |
 | `playback:command` | `sessionId`, `command` (remote control arriving at this client) |
 | `auth:session:revoked` | `sessionId` — sign the user out |
+| `settings:changed` **1.3** | `keys`, `actorUserId`, `updatedAt` — sent to administrator sessions when settings are saved |
 | `system.resource_alert` / `system.rescue_state` | server health telemetry |
 
 Note the two namespaces: client realtime events are **colon-separated** (`playback:*`), while plugin events (inside the server) are dot-separated (`media.file.ready`) — see [Jobs, events & hooks](/plugins/jobs-and-events).

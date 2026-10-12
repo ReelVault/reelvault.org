@@ -85,5 +85,5 @@ Point 4 is why a bare `POST` is not retried: replaying it could create the resou
 
 ## See also
 
-- [Caching, retries & errors](/sdk/client/caching-and-retries) — the behaviour and the server envelope.
+- [Caching, retries & errors](/sdk/client/caching-and-retries) — the behavior and the server envelope.
 - [Client configuration](/reference/client/configuration) — `enableRetry`, `maxRetries`, `timeout`.

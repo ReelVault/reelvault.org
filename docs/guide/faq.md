@@ -1,75 +1,63 @@
 ---
 title: FAQ
-description: Short answers to the questions that come up most.
+description: Quick answers to the questions people ask most often about ReelVault.
 outline: [2, 3]
 ---
 
 # FAQ
 
-Short answers to the questions that come up most. New to ReelVault? Start with [Self-hosting ReelVault](/guide/).
+## Do I need a powerful computer?
 
-## Getting started
+Not for playback of files your devices can play directly. Converting video needs more processing power. A supported graphics card does much of that work. See [Transcoding & hardware](/guide/transcoding).
 
-### Do I need to know how to program?
+## Do I need to install ffmpeg?
 
-No. If you can install an app and copy a folder path, you can run ReelVault. The installers and Docker image handle the technical parts, and the setup wizard walks you through the rest. Programming only comes up if you want to [write a plugin](/plugins/getting-started).
+No, not with the Docker image or the installers. The installers set it up when it is missing. The portable archive with `-full` in its name includes it. Other archives need ffmpeg on your `PATH`.
 
-### Is ReelVault free?
+## Where is my data stored?
 
-Yes. The server, the web app and the first-party plugins are licensed under the GNU GPL v3. You pay only for your hardware and electricity.
+In the data folder of your install: the `reelvault-data` volume for Docker, or the `data` folder for installers and the portable archive. See [Backups & upgrades](/guide/maintenance#what-to-back-up).
 
-### What can I run it on?
+## Does ReelVault change my media files?
 
-Anything that runs [Bun](https://bun.sh) and ffmpeg: a home server, NAS, mini PC, Raspberry Pi, an old laptop — or a VPS. Docker images cover common architectures, and the server adapts its resource use to the hardware it finds.
+No, by default. Metadata is kept in ReelVault's database. Only a library that uses a sidecar format writes metadata files next to your media. See [Adding your media](/guide/libraries#advanced-write-metadata-next-to-your-files).
 
-### Do I need a GPU?
+## Do I need internet access?
 
-No. Software conversion works everywhere; a GPU just lets you convert more streams at once, with less CPU. If you have Intel Quick Sync, NVIDIA NVENC, AMD or Apple VideoToolbox, ReelVault will detect and use it.
+Playing your own files works without it. Posters, descriptions and ratings come from metadata plugins, which need internet access. Plugins you install may contact other online services too.
 
-### Do I need an internet connection?
+## Can I watch from outside my home?
 
-Only to install ReelVault and to fetch metadata from providers. Your own files, playback and the interface all work on your local network without internet.
+Yes. The safest way is a VPN, such as Tailscale. You can also publish ReelVault with HTTPS. See [Remote access & HTTPS](/guide/remote-access).
 
-## Watching
+## Can several people watch at the same time?
 
-### Will it work with Plex or Jellyfin clients?
+Yes. Each stream uses a slot, and the server limits how many run at once. Admins can change the limits. See [Transcoding & hardware](/guide/transcoding#stream-limits).
 
-No. ReelVault has its own client and an open HTTP API underneath it. Anything built against the API — including your own app — works. See the [SDK overview](/sdk/).
+## Can people create their own accounts?
 
-### Is there a mobile app?
+Not by default. An admin can allow it in **Settings → System**. See [Users & profiles](/guide/users-and-profiles#who-can-create-accounts).
 
-Not yet — a dedicated mobile app is **planned**. For now, the web app is responsive and can be installed to a phone home screen (it behaves like an app), and the desktop app covers computers. See [Web & desktop clients](/guide/website).
+## Which metadata provider should I use?
 
-### Can several people use it at once?
+**TMDB** is the usual choice, with a free API key. **OMDb** is a good second source for IMDb data. You can use both. See [Artwork & descriptions](/guide/metadata).
 
-Yes. Accounts and playback profiles are built in: each profile keeps its own progress, watchlist and preferences. Concurrent streams are capped by `stream.maxSessions` and `stream.maxSessionsPerUser`, both configurable.
+## Is there a mobile app?
 
-### How do I watch from outside my home?
+A native mobile app is in development and not released yet. On a phone, open ReelVault in the browser and add it to your home screen. See [Web app](/guide/website).
 
-The easiest safe way is a VPN such as [Tailscale](https://tailscale.com) or WireGuard — see [Watching away from home](/guide/website#watching-away-from-home). Publishing the server on the internet is an administrator task; see [Remote access & TLS](/guide/remote-access).
+## How do I update ReelVault?
 
-## Your files & data
+From **Admin → Updates** for installs. For Docker, pull the new image and restart the container. See [Backups & upgrades](/guide/maintenance#update-reelvault).
 
-### Does it move or rename my files?
+## I forgot the administrator password. What now?
 
-Only if a library uses `sidecar` or `database_and_sidecar` metadata storage, which writes `.nfo` files next to your media. In the default `database` mode, your media folders are read-only to ReelVault.
+Use the offline reset on the server. See [Users & profiles](/guide/users-and-profiles#lost-password).
 
-### How do I back it up?
+## What license is ReelVault under?
 
-Copy the server's data folder (`ROOT_DIR`) while the server is stopped. That is the database, secrets, plugins and generated data. See [Backups & upgrades](/guide/maintenance).
+ReelVault is free software released under the GNU General Public License, version 3 (GPL-3.0).
 
-### Where do plugins come from?
+## Where do I report a bug?
 
-From catalog repositories — web addresses serving a catalog file. A fresh server points at the official [plugins](https://github.com/ReelVault/plugins) catalog; you can add your own. Install and update from [Admin → Plugins](/guide/plugins).
-
-### Can I write my own plugin?
-
-Yes — that is what the whole **Develop** section is for. Start at [Plugins: getting started](/plugins/getting-started). Plugins can add metadata sources, subtitle sources, jobs, HTTP endpoints, and UI surfaces that render in the client without changing it.
-
-### What languages does it speak?
-
-The web app ships with localization (English and Polish), and metadata language is chosen per provider. The interface follows your browser, or you can pick a language in user settings.
-
-### Something is broken. Where do I look?
-
-[Diagnostics & logs](/guide/diagnostics) first, then [Troubleshooting](/guide/troubleshooting). If you file an issue, include the request id and the matching log lines.
+In the [ReelVault GitHub organization](https://github.com/ReelVault). Include the log zip from **Admin → Logs**. See [Diagnostics & logs](/guide/diagnostics).

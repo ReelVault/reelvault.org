@@ -75,6 +75,8 @@ A slot contribution declares exactly one of:
 
 Plus: `icon`, `priority`, `iconOnly: true` (compact icon button — accessible name kept from `label`), `adminOnly: true` (rendered only for administrators).
 
+Give a contribution a stable `id` (1.3.0), unique within its slot. Administrators' interface switches point at that `id`, so a switch keeps working when other entries are added, removed or reordered. Entries without an `id` use a key derived from their action. A duplicate `id` is rejected when the manifest loads.
+
 ## Playback pre-roll
 
 Declare `playbackPreRoll` to serve content the player shows **before** a title starts — the Cinemamode plugin uses it to play cinema-style trailers:
@@ -187,5 +189,7 @@ The host resolves against the active app locale, then the plugin's `defaultLocal
 Put frontend sources in `ui/` with a `package.json` whose `build` script emits a single ESM module at `ui/dist/index.js` (import CSS with `?inline` so Shadow DOM picks it up). The starter lives in the standalone [plugin-template](https://github.com/ReelVault/plugin-template) repo; the catalog builder in `plugins` runs the same UI build for cataloged plugins.
 
 Two development-loop gotchas: `schemaRef` files are read from `ui/dist/` — run the build before reloading, or inline the schema while iterating; and a custom-element `entry` is served from `ui/dist/index.js`, so the built bundle must exist next to the sources for the page to load.
+
+Administrators can hide any of these surfaces from the plugin's **Interface** card, without disabling the plugin (1.3.0). The switches are stored by the server. After an upgrade, switches that point at items the new version no longer declares are removed.
 
 Disabling a plugin removes all of its surfaces (pages, dialogs, tabs, slots) automatically; the aggregated manifest is served at `GET /v1/plugins/ui/manifest`.

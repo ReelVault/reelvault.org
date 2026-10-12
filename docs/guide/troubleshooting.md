@@ -1,94 +1,104 @@
 ---
 title: Troubleshooting
-description: The problems people actually hit, and what to do about them.
+description: Common problems, their likely causes and how to fix them.
 outline: [2, 3]
 ---
 
 # Troubleshooting
 
 ::: tip In short
-Most problems come down to ffmpeg, the network address, or a plugin using a capability it did not declare. Find the matching symptom below.
+Find your symptom below. Most problems come from the port, a missing folder, the network or a missing metadata plugin.
 :::
 
-## I cannot reach the app from another device
+## The page does not open at localhost:3030
 
-- If it works on the server itself but not elsewhere, the server is probably listening only on the machine. See [On the local network](/guide/remote-access#on-the-local-network).
-- Check the firewall on the host machine.
-- If sign-in appears to succeed but you are sent back to the login, the address or HTTPS setting is probably wrong — see [Remote access & TLS](/guide/remote-access).
+Check that ReelVault is running:
 
-## A file or series is missing
+| Install | Check |
+|---|---|
+| Docker | `docker compose ps` should show the server as running. Read the errors with `docker compose logs -f` |
+| Linux installer | `systemctl --user status reelvault`. Read the log with `journalctl --user -u reelvault` |
+| Windows installer | Open **ReelVault** from the Start Menu. Its window shows errors |
+| Portable archive | The `start.sh` or `start.bat` window must stay open |
 
-- Run a scan on the library from **Admin → Libraries**.
-- Check that the server can read the path — network drives and permission errors are the usual cause.
-- Look at **Admin → Media files** for the file's status. Files the server skipped on purpose (samples, extras, hidden files) are listed as ignored assets and can be un-ignored.
-- Very unusual file types may have to be converted outside ReelVault first.
+If another program uses the port, choose another one:
 
-## Metadata is wrong or missing
+- Linux installer: `bash install.sh --port 8080`
+- Windows installer: `.\install.ps1 -Port 8080`
+- Docker: change the port mapping in `docker-compose.yml` to `"8080:3030"`
+- Portable archive: set `APP_PORT=8080` in `settings.env` (Linux) or `settings.cmd` (Windows)
 
-- Make sure at least one metadata provider is installed and enabled in **Admin → Plugins**.
-- Check the provider order in **Admin → Metadata providers** — the higher-priority provider wins conflicts.
-- Fix a specific title with **Rematch** (or **Identify** on the media file).
-- Still wrong? **Refresh metadata** to re-import. See [Artwork & descriptions](/guide/metadata).
+Then open `http://localhost:8080`.
 
-## Playback converts when it should not
+## Other devices cannot connect
 
-Open **Live activity** and look at the session's decision:
+- Use your computer's address on your network, such as `http://192.168.1.20:3030`. `localhost` only works on the computer itself.
+- Make sure ReelVault listens on the network. See [Install & run](/guide/getting-started#connect-other-devices).
+- Allow the port through the computer's firewall.
 
-- **Device support** — the client may not be able to play this format. A different client (or the desktop app) may play the same file untouched.
-- **Bandwidth** — `stream.maxPerStreamBandwidthKbps` caps the stream; raise it or set it to `0`.
-- **Hardware acceleration** — check **Admin → System resources → ffmpeg capabilities**. If your GPU was not detected, this runs on the CPU. Re-run detection after driver changes, or set `ffmpeg.hwaccel` explicitly.
-- **HDR** — HDR sources always convert for SDR screens. That is expected.
+## The setup wizard asks for a setup token
 
-## The picture stutters or the CPU is pinned
+The server was started with `SETUP_TOKEN_ENABLED=true`. Find the token in the server log, where it is written once at startup:
 
-A software conversion is the usual answer. In order of effect:
+```bash
+docker compose logs server | grep -i "setup token"
+```
 
-1. Enable hardware acceleration if your machine supports it — see [Transcoding & hardware](/guide/transcoding).
-2. Use a faster preset (`ultrafast`, `superfast`) or cap the conversion resolution.
-3. Lower worker concurrency so background jobs do not compete with playback — the server also pauses background work automatically under sustained pressure.
-4. Avoid converting when possible: a client that plays the file directly costs almost nothing.
+If you cannot find it, set your own token instead, at least 16 characters long, and enter it in the wizard:
 
-## A plugin will not load
+```bash
+SETUP_TOKEN=a-long-token-you-choose
+```
 
-The Installed list shows the failure phase and reason. The three usual causes:
+See [First-run setup](/guide/first-run#1-create-the-administrator).
 
-- it uses features it did not declare under `capabilities`;
-- its declared capability or version range does not match the server;
-- the `entry` file is missing or failed to import.
+## Libraries show no posters or descriptions
 
-A broken plugin does not take the server down — it stays disabled. Fix it and reload.
+- No metadata plugin is installed. Install **TMDB Metadata Provider** or **OMDb Metadata Provider**. See [Artwork & descriptions](/guide/metadata).
+- The API key is missing or wrong. Open the plugin's settings and check it.
+- The files are under **Needs attention**. Rename them. See [Naming your media](/guide/naming-your-media).
 
-## For administrators
+## A scan finds nothing
 
-::: warning The rest of this page assumes access to the server
-The steps below involve the machine, not the app. If you do not look after the server, hand this section to whoever does.
-:::
+- The folder is not in the library, or ReelVault cannot read it. Check the source folder, and that the drive is connected.
+- The files are in a folder ReelVault ignores, such as a hidden folder, or they are named `sample`. See [Naming your media](/guide/naming-your-media#files-that-are-skipped).
 
-### The server exits immediately
+## A title matches the wrong film or show
 
-It is almost always ffmpeg. The server checks for `ffmpeg` and `ffprobe` at startup and refuses to run without them.
+Open the file's page and press **Re-identify**. Pick the right title. Give the file a year or an ID tag to prevent the mistake next time. See [Artwork & descriptions](/guide/metadata#fix-a-wrong-match).
 
-- The installers and images provide them — re-run the installer, or install [ffmpeg](https://ffmpeg.org) and make sure it is on the `PATH`, **or**
-- set `ffmpeg.path` and `ffprobe.path` in **Admin → Server settings** (or via the environment) to their full paths.
+## A stream stops or buffers
 
-Other common causes: the port is already in use, or `ROOT_DIR` is not writable by the user running the server.
+1. Lower the **maximum stream bitrate** in **Settings → Playback**. Try 4 Mb/s.
+2. Check your network connection between the server and the device.
+3. If the log says *max muxing queue size exceeded*, raise `stream.hlsMaxMuxingQueueSize`. See [Transcoding](/guide/transcoding#stream-limits).
+4. Download the stream's log from the live activity panel, and include it in your report. See [Diagnostics & logs](/guide/diagnostics#playback-sessions).
 
-<Screenshot
-  caption="Admin → System resources"
-  hint="CPU, memory and disk pressure, plus which hardware encoders were detected and verified."
-  src="/screenshots/admin-system-resources.png"
-  alt="System resources page showing CPU, memory and disk usage with ffmpeg hardware encoder capabilities"
-/>
+## Subtitles do not appear
 
-### The port is taken (or I want a different one)
+- The subtitle file has a different name from the video. It needs the same base name, plus a language code. See [Naming your media](/guide/naming-your-media#subtitles).
+- The subtitles are picture-based, such as PGS or VobSub. These are not shown as text.
+- Add a fallback language in **Settings → Playback**.
 
-Restart with a different port: `docker compose` — change the published port mapping; installers — `install.sh --port 8080` / `install.ps1 -Port 8080`; archives and services — set `APP_PORT` in `settings.env`, or `%HERE%\settings.cmd` on Windows.
+## An update is refused
 
-### Reporting a bug
+- Streams are playing. Wait until they stop, or confirm the restart when ReelVault asks. See [Backups & upgrades](/guide/maintenance).
+- There is not enough disk space. An update needs about five times the archive's size free.
+- You use Docker. Pull the new image and restart the container instead.
 
-Grab the **request id** from the error (or the failing log line) and the relevant section of **Admin → Server logs**, then open an issue on the matching repository:
+## I forgot my password
 
-- Server, API, conversion → [reelvault](https://github.com/ReelVault/reelvault)
-- Web or desktop client → [website](https://github.com/ReelVault/website)
-- A bundled plugin → [plugins](https://github.com/ReelVault/plugins)
-- This documentation → [reelvault.org](https://github.com/ReelVault/reelvault.org)
+Reset it from the server, with the offline command. See [Users & profiles](/guide/users-and-profiles#lost-password).
+
+## Two-factor codes are rejected
+
+- Check that your phone's clock is correct. Codes depend on the time.
+- Use a backup code instead, then turn 2FA on again in **Settings**.
+
+## A plugin stopped working after an update
+
+ReelVault restores the previous version when a new one does not start, and reports that it did. If the plugin still fails, open it under **Admin → Plugins** and read the error code. Pin the plugin to the version you had, until the author fixes the problem.
+
+## Still stuck?
+
+Download the logs with **Download all** on the logs page. Then open an issue in the [ReelVault GitHub organization](https://github.com/ReelVault) and describe what you did, what you expected and what happened. Attach the log zip.

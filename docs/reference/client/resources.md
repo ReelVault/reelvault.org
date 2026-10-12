@@ -252,6 +252,76 @@ sendPlaybackCommand(sessionId, command: PlaybackCommand): Promise<PlaybackComman
 
 Event names and payloads are in [Realtime](/sdk/client/resources#realtime) and [Plugin events](/reference/plugin/events).
 
+## Added in 1.3.0
+
+Signatures are shown without return types; the SDK's TypeScript types have the full shapes.
+
+```ts
+// Library scans and findings
+libraries.getScanProgress()
+libraries.getScanFindings(libraryId, status: "active" | "ignored")
+libraries.setScanFindingIgnored(libraryId, { filePath, ignored })
+libraries.getScanFindingCandidates(libraryId, filePath)
+
+// Watch state and watchlist
+me.dismissContinueWatching(metadataId)
+me.resetPlaybackProgress(mediaFileId, { scope: "file" | "title" })
+me.setWatchStateBulk({ mediaFileIds, watched })   // up to 500 files
+me.bulkUpdateWatchlist({ add, remove })           // up to 500 titles per list
+me.clearWatchlist()
+
+// Account, profiles and metadata
+auth.changePassword({ currentPassword, newPassword })
+auth.getBackupCodesStatus()                       // { remaining: number | null }
+profiles.getPinStatus(id)                         // { hasPin }
+metadata.getStatuses()                            // { statuses: string[] }
+
+// Notifications and downloads
+notifications.getPage({ page, limit, unreadOnly, type })
+notifications.markAllRead(type?)
+notifications.delete(id)
+notifications.deleteMany(ids)                     // up to 200
+downloads.retry(jobId)
+downloads.cancel(jobId)
+
+// Administration (selection)
+admin.getUpdateHistory({ page, limit })
+admin.installUpdate(target, { force })
+admin.rollbackUpdate(target, { force })
+admin.setPluginsEnabled({ enabled, pluginIds })
+admin.setPluginPinned(id, pinned)
+admin.resetPluginConfig(id, { keys? })
+admin.exportPluginConfig(id)
+admin.importPluginConfig(id, file)
+admin.getPluginCatalog()                          // { plugins, unavailableRepositories }
+admin.setWorkerScheduleEnabled(workerId, enabled)
+admin.retryWorkerJob(jobId)
+admin.getWorkerWatchdog()
+admin.getWorkerJobs({ page, limit, workerId, status })
+admin.exportSystemSettings()
+admin.importSystemSettings(body)
+admin.getLogs({ module, exclude, from, to })
+admin.getResources({ hours })                     // 1 to 168
+admin.getAuditOptions()
+admin.getAuditSummary(query)
+admin.regenerateTrickplay({ scope, id, force? })
+admin.getTrickplayRegenerationReport(operationId)
+admin.getDatabaseMigrations()
+admin.restoreDatabase(fileName, { force? })
+admin.terminateLiveStreams({ sessionIds, reason })
+admin.getLiveSessionLogUrl(sessionId)
+admin.rotateApiKey(id)
+admin.updateApiKey(id, { name, expiresAtDays })
+admin.getDownloadJobs({ page, limit, status })
+
+// Health, markers and subtitles
+health.live()
+health.ready()
+media.getAllMarkers({ type, source, q, page, limit })
+media.importMarkers(ndjson)
+subtitles.getAll({ q })
+```
+
 ## See also
 
 - [Client configuration](/reference/client/configuration)

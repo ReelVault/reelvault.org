@@ -44,9 +44,10 @@ export default defineConfig({
 					text: "Start here",
 					items: [
 						{ text: "What is ReelVault?", link: "/guide/introduction" },
+							{ text: "What is new in 1.3", link: "/guide/whats-new" },
 						{ text: "Install & run", link: "/guide/getting-started" },
 						{ text: "First-run setup", link: "/guide/first-run" },
-						{ text: "Web & desktop clients", link: "/guide/website" },
+						{ text: "Web app", link: "/guide/website" },
 					],
 				},
 				{

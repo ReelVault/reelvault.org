@@ -81,7 +81,7 @@ const config = defineConfig({
 });
 ```
 
-Each builder returns a typed field. The admin form descriptors (`PluginConfigField[]`) are derived from the specs, and `host.config` is the parsed, typed result.
+Each builder returns a typed field. The admin form descriptors (`PluginConfigField[]`) are derived from the specs, and `host.config` is the parsed, typed result. `label`, `description` and select option labels take plain text or a locale map (`{ en: "…", pl: "…" }`).
 
 | Builder | Value type | Extras |
 |---|---|---|

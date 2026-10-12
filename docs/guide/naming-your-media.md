@@ -1,44 +1,36 @@
 ---
 title: Naming your media
-description: How to name movie and TV files so ReelVault matches them correctly the first time.
+description: How to name movies and episodes so ReelVault matches them on the first scan.
 outline: [2, 3]
 ---
 
 # Naming your media
 
 ::: tip In short
-ReelVault works out what a file is from its name. A **title plus a year** for movies, and **S01E01** for episodes, is all it needs. Get that right and matching just works — no extra software, no renaming tools.
+Put the **year** after a movie's title, and use **S01E01** for episodes. Those two habits fix most match problems.
 :::
 
-You do not have to rename anything by hand if your library already looks reasonable. But a few small habits make matching near-perfect, and they are worth it before a first scan of a large collection.
-
-## Why names matter
-
-There is no separate database of your files: the server reads each file and folder name, pulls out the title, year, season and episode, then asks your metadata providers which title that is. Anything the parser cannot see — a missing year, a stray episode number — it has to guess.
+ReelVault reads each folder and file name, then searches your metadata providers. It never renames your files.
 
 ## Movies
 
-The single most useful thing you can do is **put the release year in parentheses** after the title. It disambiguates remakes and sequels.
-
-```
+```text
 Movies/
 ├── The Matrix (1999)/
-│   ├── The Matrix (1999).mkv
-│   └── The Matrix (1999).en.srt
+│   └── The Matrix (1999).mkv
 ├── Arrival (2016).mp4
 └── Spirited Away (2001)/
     └── Spirited Away (2001).mkv
 ```
 
-- A folder per movie or a single file — both work.
-- `Title (Year).ext` is ideal; release-name extras (`1080p`, `BluRay`, `x265`) are ignored.
-- Dots, underscores and dashes are fine as separators: `The.Matrix.1999.mkv` matches too.
+- The year in brackets tells apart a remake and the original, or two films with the same title.
+- Common tags such as `1080p`, `BluRay` or `x265` are ignored, so you can keep them.
+- Dots instead of spaces work too: `The.Matrix.1999.mkv`.
+- To point at an exact title, add its ID in brackets: `Heat (1995) [tmdbid-949].mkv`. IMDb IDs work too: `{imdb-tt0113277}`.
 
 ## TV shows
 
-Group by series, then by season, and number the episodes with `S01E01` (season 1, episode 1). This is the safest pattern for any parser.
-
-```
+```text
 TV/
 ├── Breaking Bad/
 │   ├── Season 01/
@@ -46,74 +38,68 @@ TV/
 │   │   └── Breaking Bad S01E02.mkv
 │   └── Season 02/
 │       └── Breaking Bad S02E01.mkv
-└── Severance (2022)/
+└── Battlestar Galactica (2003)/
     └── Season 01/
-        └── Severance S01E01.mkv
+        └── Battlestar Galactica S01E01.mkv
 ```
 
-- `S01E01`, `s01e01` and `1x01` are all understood.
-- Include the series name in the file name, not just the episode title — it helps when a file sits outside its folder.
-- For a series with a year in its title (a reboot), add it: `Battlestar Galactica (2003)`.
-- A file spanning several episodes: `Show S01E01-E03.mkv` (also `1x01-03` or `Show - 01-02.mkv`). Each covered episode gets its own entry, so watch progress and resume work per episode.
-- Copy/part suffixes like `_001` or `_002` are ignored — `Movie (2010)_001.mkv` and `Movie (2010)_002.mkv` are versions of the same film, not episodes.
+- `S01E01`, `s01e01` and `1x01` all work.
+- Keep the series name in the file name too. The file still matches when it is moved out of its folder.
+- Add the year to the series folder when two shows share a name.
+- Put specials in a `Specials` folder, or in `Season 00`.
 
-### Specials and absolute numbering
+### Two or more episodes in one file
 
-- Specials go in `Season 00` (or `Specials`) and are numbered `S00E01`.
-- Some anime and long-running shows use continuous numbering: `Show Name - 001.mkv`. That works, but if a show has both seasons and absolute numbers, prefer `S01E01` to avoid ambiguity.
-
-## Multiple versions of the same title
-
-Keep several versions side by side — the server offers them as choices rather than duplicating the title.
-
+```text
+Show S01E01-E03.mkv     # episodes 1 to 3
+Show 1x01-03.mkv        # the same, in the other style
 ```
+
+Each episode gets its own entry, and watch progress is kept per episode.
+
+## Several versions of one title
+
+Put each version in its own file, and give the files different names so you can tell them apart:
+
+```text
 The Matrix (1999) - 1080p.mkv
 The Matrix (1999) - 2160p HDR.mkv
-Blade Runner (1982) - Final Cut.mkv
-Blade Runner (1982) - Theatrical.mkv
 ```
 
-An edition label (`Final Cut`, `Director's Cut`, `Extended`) is kept and shown next to the version.
+ReelVault keeps every version of a movie under one title.
 
-## Subtitles and audio
+## Subtitles
 
-Subtitle files next to a video are picked up automatically if they share its name and add a language code:
+A subtitle file with the same name as the video, plus a language code, is picked up automatically:
 
-```
+```text
 The Matrix (1999).mkv
-The Matrix (1999).en.srt        # English
-The Matrix (1999).pl.srt        # Polish
-The Matrix (1999).en.forced.srt # forced (signs/foreign dialogue only)
+The Matrix (1999).en.srt
+The Matrix (1999).pl.srt
+The Matrix (1999).en.forced.srt
 ```
 
-## Extras, samples and hidden files
+- Supported formats: `.srt`, `.ass` and `.ssa`.
+- Flags such as `forced`, `default`, `sdh`, `cc` and `hi` are recognized.
 
-- Files and folders named like extras — `Extras/`, `Featurettes/`, `Behind the Scenes/` — are treated as extras.
-- `sample`, `trailer` and similar names are skipped on purpose and listed as **ignored assets** (you can un-ignore them).
-- Files or folders starting with a dot (`.hidden.mkv`, `.trash/`) are always skipped.
+## Files that are skipped
 
-## Common pitfalls
+- Files and folders whose names start with a dot, such as `.DS_Store` or a hidden folder, are always ignored.
+- A file named `sample.mkv` (or any extension) is ignored as a sample.
+
+## Common problems
 
 | Problem | Fix |
 |---|---|
-| A remake matched to the original | Add the year: `Total Recall (2012)`. |
-| Episodes ended up as one title | Use `S01E01` and put the series name in the file. |
-| "Part 1"/"Part 2" became separate movies | Name them as one title with a version label, or as episodes if it is a series. |
-| A movie landed in a TV library (or vice versa) | Libraries are typed — check the library's type. |
-| Non-Latin titles match poorly | Keep the original title and add an English/`(Year)` hint. |
+| A remake matched the original | Add the year: `Total Recall (2012)`. |
+| Episodes are not recognized | Use `S01E01`, and keep the series name in the file name. |
+| A movie sits in a TV library | Each library has one type. Move the file to a library of the right type. |
+| The file is in **Needs attention** | Rename it with the year or episode code, then scan again. |
 
-## If something still matches wrong
-
-Naming gets you most of the way; the rest is a click:
-
-1. Open the title in **Admin → Metadata**.
-2. Use **Rematch** to search again and pick the right entry.
-3. For stubborn cases, link a provider id manually.
-
-See [Artwork & descriptions](/guide/metadata) for the full flow.
+If a title still matches wrongly, fix it in the app. See [Artwork & descriptions](/guide/metadata).
 
 ## Next steps
 
-- [Adding your media](/guide/libraries) — create libraries and scan.
-- [Artwork & descriptions](/guide/metadata) — fix a bad match.
-- [Troubleshooting](/guide/troubleshooting) — when a file does not appear at all.
+- [Adding your media](/guide/libraries): create libraries and scan them.
+- [Artwork & descriptions](/guide/metadata): fix a match.
+- [Troubleshooting](/guide/troubleshooting): when a file does not appear at all.
