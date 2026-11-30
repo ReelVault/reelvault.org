@@ -84,6 +84,8 @@ For every plugin under `plugins/` it:
 
 Per-plugin catalog metadata (`category`, `homepage`, `changelog`) lives in a `catalog.json` next to `plugin.json`.
 
+The template's `bun run check` is a **local preflight only** (manifest format, version sync, forbidden APIs). Full validation runs from the [plugins workspace](https://github.com/ReelVault/plugins) (and in CI) with `bun scripts/check-plugin.ts --dir plugins/<id>`: it checks manifest fields, capabilities against `host.*` calls, forbidden APIs, the deep UI schema and tests. Run it before publishing a release. Neither checker enforces server-side quota decisions or consent at install time.
+
 ## How installation works (on the server)
 
 - The server fetches the manifest over https (enforced — non-https repository and download URLs are rejected; size-capped, timeout), caches it and refreshes on demand.

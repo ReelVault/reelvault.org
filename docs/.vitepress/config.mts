@@ -28,10 +28,11 @@ export default defineConfig({
 			{ text: "Self-hosting", link: "/guide/", activeMatch: "/guide/" },
 			{
 				text: "Develop",
-				activeMatch: "/(sdk|plugins|reference)/",
+				activeMatch: "/(sdk|plugins|cookbook|reference)/",
 				items: [
 					{ text: "SDK", link: "/sdk/" },
 					{ text: "Plugins", link: "/plugins/getting-started" },
+					{ text: "Cookbook", link: "/cookbook/" },
 					{ text: "Reference", link: "/reference/" },
 				],
 			},
@@ -134,6 +135,16 @@ export default defineConfig({
 							],
 						},
 						{
+							text: "Plugin reference (generated)",
+							collapsed: false,
+							items: [
+								{ text: "Capabilities", link: "/reference/plugin/generated/capabilities" },
+								{ text: "Operations", link: "/reference/plugin/generated/operations" },
+								{ text: "Events", link: "/reference/plugin/generated/events" },
+								{ text: "Limits", link: "/reference/plugin/generated/limits" },
+							],
+						},
+						{
 							text: "Plugin UI",
 							collapsed: false,
 							items: [
@@ -156,12 +167,52 @@ export default defineConfig({
 						{ text: "Host API", link: "/plugins/host-api" },
 						{ text: "Metadata & subtitle providers", link: "/plugins/providers" },
 						{ text: "Jobs, events & hooks", link: "/plugins/jobs-and-events" },
+						{ text: "Operations", link: "/plugins/operations" },
 						{ text: "HTTP routes", link: "/plugins/http-routes" },
 						{ text: "Access control", link: "/plugins/access-control" },
 						{ text: "Configuration", link: "/plugins/config" },
 						{ text: "Frontend (ui.json)", link: "/plugins/ui" },
 						{ text: "Publishing & catalogs", link: "/plugins/publishing" },
 						{ text: "Bundled plugins", link: "/plugins/examples" },
+					],
+				},
+				{
+					text: "Generated reference",
+					items: [
+						{ text: "Capabilities", link: "/reference/plugin/generated/capabilities" },
+						{ text: "Operations", link: "/reference/plugin/generated/operations" },
+						{ text: "Events", link: "/reference/plugin/generated/events" },
+						{ text: "Limits", link: "/reference/plugin/generated/limits" },
+					],
+				},
+				],
+			// Develop — task-oriented, copy-pasteable plugin recipes.
+			"/cookbook/": [
+				{
+					text: "Cookbook",
+					items: [
+						{ text: "Overview", link: "/cookbook/" },
+						{ text: "Metadata provider", link: "/cookbook/metadata-provider" },
+						{ text: "Schema-only UI page", link: "/cookbook/schema-page" },
+						{ text: "Event subscriber", link: "/cookbook/event-subscriber" },
+						{ text: "Routes & storage", link: "/cookbook/route-storage" },
+						{ text: "Job & scheduled task", link: "/cookbook/job-task" },
+						{ text: "Analyzer + ffmpeg job", link: "/cookbook/media-analyzer-ffmpeg" },
+						{ text: "Notification channel", link: "/cookbook/notification-channel" },
+						{ text: "Auth provider", link: "/cookbook/auth-provider" },
+						{ text: "Operations before/after", link: "/cookbook/operations-before-after" },
+						{ text: "Rooms / watch together", link: "/cookbook/rooms-watch-together" },
+						{ text: "Public webhooks & SSE", link: "/cookbook/public-webhooks-sse" },
+						{ text: "Testing a plugin", link: "/cookbook/testing-plugin" },
+					],
+				},
+				{
+					text: "Generated reference",
+					items: [
+						{ text: "Capabilities", link: "/reference/plugin/generated/capabilities" },
+						{ text: "Operations", link: "/reference/plugin/generated/operations" },
+						{ text: "Events", link: "/reference/plugin/generated/events" },
+						{ text: "Limits", link: "/reference/plugin/generated/limits" },
 					],
 				},
 			],

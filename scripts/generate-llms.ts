@@ -45,8 +45,10 @@ const files = walk(DOCS_ROOT)
 	.map((file) => relative(DOCS_ROOT, file).replaceAll("\\", "/"))
 	.filter((rel) => !rel.startsWith(".vitepress"))
 	.sort((a, b) => {
-		// Landing page first, then guide → sdk → plugins; folder index pages first within a section.
-		const section = (p: string) => (p === "index.md" ? 0 : p.startsWith("guide/") ? 1 : p.startsWith("sdk/") ? 2 : p.startsWith("plugins/") ? 3 : 4);
+		// Landing page first, then guide → sdk → plugins → cookbook → reference;
+		// folder index pages first within a section.
+		const section = (p: string) =>
+			p === "index.md" ? 0 : p.startsWith("guide/") ? 1 : p.startsWith("sdk/") ? 2 : p.startsWith("plugins/") ? 3 : p.startsWith("cookbook/") ? 4 : 5;
 		const rank = (p: string) => (p.endsWith("index.md") ? 0 : 1);
 		return section(a) - section(b) || rank(a) - rank(b) || a.localeCompare(b);
 	});
@@ -88,6 +90,8 @@ const GROUP_LABELS: Record<string, string> = {
 	guide: "Self-hosting ReelVault (users & admins)",
 	sdk: "Develop — SDK",
 	plugins: "Develop — Plugins",
+	reference: "Reference",
+	cookbook: "Cookbook",
 };
 
 let llms = "# ReelVault Documentation\n\n";

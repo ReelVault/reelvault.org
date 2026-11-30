@@ -6,6 +6,8 @@
 	"scripts": {
 		"dev": "vitepress dev docs",
 		"build": "vitepress build docs && bun run scripts/generate-llms.ts",
+		"generate:plugin-reference": "bun run scripts/generate-plugin-reference.ts",
+		"check:plugin-reference": "bun run scripts/generate-plugin-reference.ts --check",
 		"preview": "vitepress preview docs"
 	},
 	"devDependencies": {

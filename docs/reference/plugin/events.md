@@ -19,7 +19,7 @@ interface PluginEventEnvelope {
 }
 ```
 
-`host.events.on` requires the `eventHandler` capability:
+`host.events.on` requires the `eventHandler` capability. Events are notifications **after** the fact; to change a pipeline's input or result, use [`host.operations`](/plugins/operations) with the ids and phases in [Generated operations](/reference/plugin/generated/operations). `host.hooks.*` remains as a compatibility alias for the older import hooks:
 
 ```ts
 host.events.on("media.file.ready", ({ libraryId, mediaFileId, metadataId }) => { /* … */ });
@@ -27,7 +27,7 @@ host.events.on("media.file.ready", ({ libraryId, mediaFileId, metadataId }) => {
 
 ## Event map
 
-`PluginEventDataMap` — 21 events across eight groups.
+`PluginEventDataMap` — payload shapes live in `@reelvault/sdk/plugin`. The authoritative event names are generated from the SDK contract in [Generated events](/reference/plugin/generated/events).
 
 > Server note: `media.file.identified` is emitted when an ingest matches a new media file to metadata (`status: "matched"`), and `media.file.unavailable` when a scan removes files that disappeared from disk. The remaining contract events are all live.
 
@@ -85,12 +85,13 @@ host.events.on("media.file.ready", ({ libraryId, mediaFileId, metadataId }) => {
 | `playback.lifecycle.progress` | `profileId`, `mediaFileId`, `position`, `duration`, `progressPercent`, `audioStreamIndex?`, `subtitleId?`, `updatedAt` |
 | `playback.lifecycle.stopped` | `sessionId`, `mediaFileId`, `reason`, `stoppedAt` |
 | `playback.progress.updated` | `profileId`, `mediaFileId`, `position`, `duration`, `completed`, `audioStreamIndex?`, `subtitleId?` |
+| `playback.paused` / `playback.resumed` / `playback.completed` | `sessionId`, `mediaFileId`, `profileId?`, `userId?`, `position?`, `isAutomated?` |
 
 ### Notifications
 
 | Event | Payload |
 |---|---|
-| `notification.created` | `notificationId`, `userId`, `profileId?`, `type`, `sourcePluginId?` |
+| `notification.created` | `notificationId`, `userId`, `profileId?`, `type`, `title`, `message?`, `link?`, `data?`, `sourcePluginId?` |
 
 ## Helper exports
 
@@ -109,13 +110,13 @@ import {
 
 ## Hooks
 
-Hooks intercept core pipelines **before** they complete. A handler may return a transformed candidate, return `undefined` to skip the operation, or throw a rejection.
+`host.hooks.*` is the compatibility alias for the older import hooks; new plugins should prefer [`host.operations`](/plugins/operations). A hook intercepts a core pipeline **before** it completes. A handler may return a transformed candidate, return `undefined` to **keep the candidate unchanged**, or throw a rejection.
 
 ```ts
 import { rejectPluginHook } from "@reelvault/sdk/plugin";
 
 host.hooks.beforeMetadataSave(({ candidate }) => {
-  if (isJunk(candidate)) return undefined;                    // skip this save
+  if (isJunk(candidate)) return undefined;                    // keep the candidate as-is
   return { ...candidate, title: cleanup(candidate.title) };    // transform
 });
 ```
@@ -135,6 +136,8 @@ function rejectPluginHook(message: string): never;
 
 ## See also
 
+- [Generated events](/reference/plugin/generated/events) — event names from the SDK contract.
+- [Generated operations](/reference/plugin/generated/operations) — operation ids, capabilities and phases.
 - [Jobs, events & hooks](/plugins/jobs-and-events) — the guided tour.
 - [Testing host](/sdk/testing) — emitting events in tests.
 - [Realtime](/plugins/host-api#hostrealtime) — pushing to connected clients.
