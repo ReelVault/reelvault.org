@@ -91,50 +91,7 @@ host.events.on("media.file.ready", ({ libraryId, mediaFileId, metadataId }) => {
 | `playback.lifecycle.progress` | `profileId`, `mediaFileId`, `position`, `duration`, `progressPercent`, `audioStreamIndex?`, `subtitleId?`, `updatedAt` |
 | `playback.lifecycle.stopped` | `sessionId`, `mediaFileId`, `reason`, `stoppedAt` |
 | `playback.progress.updated` | `profileId`, `mediaFileId`, `position`, `duration`, `completed`, `audioStreamIndex?`, `subtitleId?` |
-| `playback.paused` / `playback.resumed` | `sessionId`, `mediaFileId`, `profileId?`, `userId?`, `position?`, `isAutomated?` |
-| `playback.completed` | the same fields as `playback.paused`, plus `metadataId?` **1.6** (the title that was completed) |
-| `playback.seeked` **1.6** | `sessionId`, `position` (seconds) |
-
-`playback.seeked` is emitted after the seek has been applied.
-
-### Accounts and profiles **1.6**
-
-| Event | Payload |
-|---|---|
-| `user.registered` | `userId` |
-| `user.logged-in` | `userId`, `method: "password" \| "quick-connect" \| "api-key" \| "plugin"` |
-| `user.logged-out` | `userId` |
-| `user.password-changed` | `userId` |
-| `user.two-factor-changed` | `userId`, `enabled` |
-| `user.created` | `userId` |
-| `user.updated` | `userId` |
-| `user.deleted` | `userId` |
-| `user.banned` | `userId`, `banned` |
-| `profile.created` | `profileId`, `userId` |
-| `profile.deleted` | `profileId`, `userId` |
-| `profile.switched` | `profileId`, `userId` |
-
-Each account and profile event fires after the change is stored.
-
-### Downloads **1.6**
-
-| Event | Payload |
-|---|---|
-| `download.completed` | `downloadId`, `profileId`, `mediaFileId` |
-| `download.failed` | `downloadId`, `profileId`, `mediaFileId`, `reason` |
-
-### Watchlist and ratings **1.6**
-
-| Event | Payload |
-|---|---|
-| `watchlist.changed` | `profileId`, `metadataIds: string[]`, `action: "added" \| "removed" \| "cleared"` |
-| `rating.changed` | `profileId`, `metadataId`, `rating: number \| null` |
-
-### Settings **1.6**
-
-| Event | Payload |
-|---|---|
-| `settings.updated` | `keys: string[]` — the keys the update stored |
+| `playback.paused` / `playback.resumed` / `playback.completed` | `sessionId`, `mediaFileId`, `profileId?`, `userId?`, `position?`, `isAutomated?` |
 
 ### Notifications
 

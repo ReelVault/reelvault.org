@@ -75,19 +75,7 @@ export default definePlugin({
 });
 ```
 
-`PluginAuthResult` is `{ externalId, username?, displayName?, email?, emailVerified? }`. `externalId` is the stable id in **your** namespace; the host maps it to a local user (matching by e-mail first, then a stored external-id mapping). Return `null` for bad credentials or unknown users.
-
-### Verified e-mail **1.6**
-
-`emailVerified` says whether your provider verified `email`. The host links a provider identity to an existing local account with the same address **only when it is `true`**. Otherwise the identity is never matched by address; it can still sign in through a mapping that was already stored. Set it only when your provider really verified the address:
-
-```ts
-return { externalId: `demo:${user.id}`, email: user.email, emailVerified: user.emailVerified === true };
-```
-
-### Role claims: `auth.pluginRoleClaims` **1.6**
-
-A role claim from a plugin identity provider can promote an existing account to administrator only when the administrator turns on the server setting `auth.pluginRoleClaims`. It is off by default; while it is off, claims never change an account's role. When it is on, an `admin` claim promotes the matched account, and a plugin can never demote one. Installs that relied on a claim promoting administrators must turn the setting on. Never log the password, and keep `authenticate` fast — the host calls it under a 5 s deadline and treats failures/timeouts as a non-match.
+`PluginAuthResult` is `{ externalId, username?, displayName?, email? }`. `externalId` is the stable id in **your** namespace; the host maps it to a local user (matching a verified email first, then a stored external-id mapping). Return `null` for bad credentials or unknown users. Never log the password, and keep `authenticate` fast — the host calls it under a 5 s deadline and treats failures/timeouts as a non-match.
 
 ## `index.test.ts`
 
