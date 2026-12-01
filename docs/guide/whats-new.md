@@ -51,7 +51,7 @@ Version 1.3 focuses on three things: more control over playback, a cleaner watch
 
 ```ts
 await api.me.bulkUpdateWatchlist({ add: ["md-123", "md-456"], remove: [] });
-await api.libraries.getScanFindings(libraryId, "active");
+await api.libraries.getScanFindings(libraryId, "active"); // 1.4: api.admin.getCurationFindings({ libraryId })
 await api.admin.getUpdateHistory({ page: 1, limit: 20 });
 await api.profiles.getPinStatus(profileId); // { hasPin: boolean }
 ```
