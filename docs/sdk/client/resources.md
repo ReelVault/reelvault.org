@@ -50,14 +50,6 @@ Everything scoped to the current viewer:
 
 `getAll`, `create`, `getById`, `update`, `delete`, `scan`, `scanPath`, `getIgnoredAssets`.
 
-Library icons **1.6**:
-
-- `uploadLibraryIcon(id, file)` — uploads a PNG, WebP, JPEG or SVG (up to 256 KB) and replaces the previous uploaded icon; returns the stored `icon` value.
-- `deleteLibraryIcon(id)` — returns the library to its type's default icon.
-- `libraryIconUrl(id, version?)` — absolute URL of the uploaded image. Pass the library's `icon` value as `version`; it is sent as the cache-busting `v` parameter.
-
-`Library.icon` is `"lucide:<icon-name>"`, `"upload:<iso-timestamp>"` or `null`. `create` and `update` take an optional `icon` with the same values.
-
 Scan progress **1.3**:
 
 - `getScanProgress()` — queued and running scans, with `progressPercent` (`null` while a scan is still discovering files)
