@@ -40,6 +40,7 @@ Set these before the server starts. Restart ReelVault after you change them.
 | `SETUP_TOKEN_ENABLED` | `false` | Ask for a setup token before the first account is created |
 | `SETUP_TOKEN` | generated | Your own setup token, at least 16 characters |
 | `BETTER_AUTH_SECRET` | generated | The secret that signs sessions, at least 16 characters. Created and saved on the first start if you do not set it |
+| `GITHUB_TOKEN` | none | Optional GitHub token for update checks. Unauthenticated checks share a 60-request/hour budget per public IP; a token raises it to 5,000 |
 | `LOG_LEVEL` | `info` | `trace`, `debug`, `info`, `warn`, `error` or `fatal` |
 | `REELVAULT_LOGIN_ACCOUNT_MAX_ATTEMPTS` | `10` | Failed sign-ins allowed on one account before further attempts are refused for a while |
 
