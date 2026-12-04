@@ -38,6 +38,7 @@ The largest surface. Grouped highlights:
 | Plugins & catalog | `getPlugins`, `enablePlugin`, `disablePlugin`, `reloadPlugin`, `reloadPlugins`, `getPluginConfig`, `updatePluginConfig`, `getPluginRepositories`, `createPluginRepository`, `updatePluginRepository`, `deletePluginRepository`, `refreshPluginRepository`, `getPluginCatalog`, `installCatalogPlugin`, `installPluginArchive`, `uninstallPlugin` |
 | Infrastructure | `getProcesses`, `getResources`, `getFfmpegCapabilities`, `refreshFfmpegCapabilities`, `getRemoteAccessDiagnostics`, `browseFilesystem`, `getDatabaseBackups`, `createDatabaseBackup`, `deleteDatabaseBackup` |
 | Logs & audit | `getLogFiles`, `getLogs`, `deleteLogFile`, `cleanupLogs`, `getAudit` |
+| Review queue (1.4) | `getCurationFindings`, `ignoreCurationFindings`, `getCurationCandidates`, `matchCurationFindings`, `importCurationFinding`, `blockCurationPaths`, `runCurationAudit`, `runCurationDecodeCheck({ libraryIds })` |
 | Downloads | `getDownloadJobs`, `deleteDownloadJob` |
 
 `installCatalogPlugin` accepts an optional `version` to install — or roll back to — a specific release from the catalog's version history.
@@ -118,7 +119,6 @@ getAll, create, getById, update
 delete(libraryId): Promise<{ success: boolean }>
 scan(libraryId): Promise<OperationQueuedResponse>
 scanPath(libraryId, pathId): Promise<OperationQueuedResponse>
-checkErrors(libraryPaths): Promise<OperationQueuedResponse>
 getIgnoredAssets(libraryId): Promise<Array<{ path; fileName; reason }>>
 ```
 
@@ -132,8 +132,6 @@ getAllMarkers(): Promise<MediaMarker[]>
 getMarkers(mediaFileId), setMarkers(mediaFileId, markers), deleteMarkers(mediaFileId)
 refresh(mediaFileId), refreshAll(), scan(…), update(…), reassign(…)
 delete(mediaFileId)
-getAudit(): Promise<OperationQueuedResponse>
-getAuditStatus(operationId): Promise<MediaFileAuditStatus>
 ```
 
 ## Metadata & catalog entities
@@ -243,11 +241,10 @@ check(): Promise<HealthStatus>
 
 ## Realtime
 
-The client does not own a WebSocket. `api.events` builds the URL and sends playback commands:
+The client does not own a WebSocket. `api.events` builds the URL; commands are sent once through `api.playbackSessions.sendCommand`:
 
 ```ts
 getWebSocketUrl(query?: { profileId?: string }): string   // ws(s)://…/v1/events/ws
-sendPlaybackCommand(sessionId, command: PlaybackCommand): Promise<PlaybackCommandResponse>
 ```
 
 Event names and payloads are in [Realtime](/sdk/client/resources#realtime) and [Plugin events](/reference/plugin/events).
@@ -257,7 +254,8 @@ Event names and payloads are in [Realtime](/sdk/client/resources#realtime) and [
 Signatures are shown without return types; the SDK's TypeScript types have the full shapes.
 
 ```ts
-// Library scans and findings
+// Library scans and findings (the three findings calls were removed in 1.4.0;
+// use admin.getCurationFindings, admin.ignoreCurationFindings and admin.getCurationCandidates)
 libraries.getScanProgress()
 libraries.getScanFindings(libraryId, status: "active" | "ignored")
 libraries.setScanFindingIgnored(libraryId, { filePath, ignored })

@@ -48,21 +48,21 @@ Everything scoped to the current viewer:
 
 ### `api.libraries`
 
-`getAll`, `create`, `getById`, `update`, `delete`, `scan`, `scanPath`, `checkErrors`, `getIgnoredAssets`.
+`getAll`, `create`, `getById`, `update`, `delete`, `scan`, `scanPath`, `getIgnoredAssets`.
 
-Scan progress and findings **1.3**:
+Scan progress **1.3**:
 
 - `getScanProgress()` — queued and running scans, with `progressPercent` (`null` while a scan is still discovering files)
-- `getScanFindings(libraryId, status)` — `active` or `ignored` findings, with counts for both
-- `setScanFindingIgnored(libraryId, { filePath, ignored })` — ignore or restore a finding
-- `getScanFindingCandidates(libraryId, filePath)` — searches the providers for the title in the file name, only when you call it
+
+Files a scan could not ingest are in the review queue (`api.admin`, **1.4**). The 1.3 `getScanFindings`, `setScanFindingIgnored`, `getScanFindingCandidates` and `checkErrors` were removed in 1.4.
 
 ### `api.media` (media files)
 
 - retrieval: `getAll`, `getById`
 - artifacts & markers: `getArtifacts`, `getArtifact`, `getAllMarkers` (`type`, `source`, `q`, `page`, `limit` **1.3**), `getMarkers`, `setMarkers`, `deleteMarkers`, `importMarkers(ndjson)` **1.3**
 - maintenance: `refresh`, `refreshAll`, `scan`, `update`, `reassign`, `delete`
-- audits: `getAudit`, `getAuditStatus`
+
+The match audit moved to the review queue in 1.4 (`api.admin.runCurationAudit`); `getAudit` and `getAuditStatus` were removed.
 
 ## Metadata & catalog entities
 
@@ -146,6 +146,17 @@ Added in **1.3**:
 - trickplay: `regenerateTrickplay({ scope, id, force? })` (`scope`: `library`, `title`, `season`, or `titles` with `ids`), `getTrickplayRegenerationReport(operationId)`, `getArtifactStats()`, `deleteTrickplay(mediaFileId)`, `deleteTrickplayMany(mediaFileIds)`
 - streams and keys: `terminateLiveStreams({ sessionIds, reason })`, `rotateApiKey(id)`, `updateApiKey(id, { name, expiresAtDays })`
 
+Review queue **1.4** — one list of files that need a look. Each finding has a `source`: `scan` (a scan could not ingest it), `audit` (its metadata match looks wrong, details in `suspect`) or `decode` (FFmpeg reported decode errors, in `decodeErrors`):
+
+- `getCurationFindings({ libraryId, status, source, reason, q, blocked, page, limit })` — server-paged findings
+- `ignoreCurationFindings({ libraryId, source, filePaths, ignored })` — ignore or restore up to 50 findings of one source; later runs keep them ignored
+- `getCurationCandidates({ libraryId, filePath })` — searches the providers for the title in a scan finding's file name, only when you call it
+- `matchCurationFindings(body)`, `importCurationFinding(body)`, `blockCurationPaths(body)` — act on scan findings
+- `runCurationAudit()` — queues the metadata match audit over the whole catalog
+- `runCurationDecodeCheck({ libraryIds })` — queues an FFmpeg decode check over the libraries
+
+Both runs return an `operationId` and write their results into the queue; a file that is fine again leaves it.
+
 ### `api.health`
 
 `check` — the full subsystem report. **1.3:** `live()` answers while the process runs, and `ready()` answers only while the database responds. Use them for container health checks.
@@ -193,8 +204,8 @@ Note the two namespaces: client realtime events are **colon-separated** (`playba
 Remote-control commands go over HTTP and are delivered to the target session's socket by the server:
 
 ```ts
-await api.events.sendPlaybackCommand(sessionId, { type: "seek", relative: -10 });
-await api.events.sendPlaybackCommand(sessionId, { type: "pause" });
+await api.playbackSessions.sendCommand(sessionId, { type: "seek", relative: -10 });
+await api.playbackSessions.sendCommand(sessionId, { type: "pause" });
 ```
 
 `PlaybackCommand`: `{ type: "play" | "pause" | "seek" | "stop" | "setVolume", position?, relative?, volume? }` (`relative` is a signed offset in seconds; `volume` is 0–1). The response `{ delivered, command }` tells you whether the session was connected.
