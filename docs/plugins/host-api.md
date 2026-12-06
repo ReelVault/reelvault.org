@@ -20,7 +20,7 @@ outline: [2, 3]
 | `host.subtitles` | `subtitleProvider` | Register a subtitle provider |
 | `host.jobs` / `host.tasks` | `jobs` | Queue work, cron-style tasks |
 | `host.routes` | `httpRoute` | Inbound HTTP endpoints |
-| `host.access` | `accessPolicy` | Stream-play veto |
+| `host.access` | `accessPolicy` | Stream, download and subtitle veto |
 | `host.notifications` | `notification` | User notifications |
 | `host.realtime` | `eventHandler` | WebSocket broadcast (plugin-prefixed) |
 | `host.storage` | `storage` | Per-plugin KV + blobs |

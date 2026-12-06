@@ -105,7 +105,7 @@ Capabilities are the **only** host access gate: every `host.*` call asserts the 
 | `eventHandler` | `host.events.on`, `host.hooks.*`, `host.operations.*`, `host.realtime.*` |
 | `storage` | `host.storage` — per-plugin KV + blobs |
 | `httpRoute` | `host.routes.register` — expose endpoints under `/v1/plugins/<id>/*` |
-| `accessPolicy` | `host.access.register` — veto stream playback |
+| `accessPolicy` | `host.access.register` — veto stream playback, downloads and subtitles |
 | `notification` | `host.notifications.create` |
 | `notificationChannel` | `host.notificationChannels.register` — deliver notifications to an external channel |
 | `httpFetch` | `host.http.fetch` — outbound HTTP |

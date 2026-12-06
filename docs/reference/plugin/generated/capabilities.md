@@ -61,5 +61,6 @@ The v2 coverage and reason checks are part of manifest validation; grant enforce
 | `searchHooks` | `search.query` |
 | `discoveryHooks` | `recommendations.rank`, `trending.rank` |
 | `pluginService` | — |
+| `profilePolicy` | — |
 
-SDK contract version: `1.4.0`.
+SDK contract version: `1.5.0`.

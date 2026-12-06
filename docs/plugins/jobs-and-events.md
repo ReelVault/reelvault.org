@@ -110,13 +110,18 @@ host.hooks.beforeMediaRecognition(({ candidate }) => {
 });
 ```
 
-| Hook | Context | Pipeline |
-|---|---|---|
-| `beforeMediaRecognition` | `{ candidate: { type, title, year?, season?, episode? } }` | filename → title recognition |
-| `beforeMetadataSave` | `{ candidate: MetadataCandidate }` | metadata import/save |
-| `beforeArtifactCreate` | `{ candidate: { mediaFileId, kind, contentType, size } }` | artifact writes |
+| Hook | Pipeline |
+|---|---|
+| `beforeMediaRecognition` | filename → title recognition |
+| `beforeMetadataSave` | metadata import, save and refresh |
+| `beforeArtifactCreate` | artifact writes |
+| `beforeUserRegister`, `beforeUserLogin` (read-only), `beforeUserCreate`, `beforeProfileCreate` **1.6** | sign-up, sign-in, account and profile creation |
+| `beforeStreamInit`, `beforeSeek`, `beforeDownloadQueue` **1.6** | playback start and switch, seeks, download queueing |
+| `beforeNotificationCreate` (can mute with `skip`), `beforeLibraryCreate`, `beforeSettingsUpdate` **1.6** | notifications, library creation, settings updates |
 
-`rejectPluginHook(message)` throws `PluginHookRejection` — the pipeline stops **without** counting the stop as a plugin failure.
+Each hook's candidate, the fields it may change and the rules core enforces are listed in [Plugin events & hooks](/reference/plugin/events#hook-reference).
+
+`rejectPluginHook(message)` throws `PluginHookRejection` — the pipeline stops **without** counting the stop as a plugin failure. The server answers the refused action with `plugin.hook_rejected` (HTTP 403); a change a hook may not make, or an invalid value, is refused with `plugin.hook_candidate_invalid` (HTTP 400).
 
 ## Notifications
 

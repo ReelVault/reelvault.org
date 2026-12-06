@@ -64,6 +64,7 @@ generateBackupCodes(password: string): Promise<{ backupCodes: string[] }>
 
 quickConnectInitiate(): Promise<QuickConnectInitiateResponse>
 quickConnectCheck(secret: string): Promise<QuickConnectCheckResponse>
+getQuickConnectRequest(code: string): Promise<QuickConnectRequestResponse>   // 1.6: { code, initiator?: { userAgent, address, initiatedAt } }
 quickConnectAuthorize(code: string): Promise<{ success: boolean }>
 quickConnectGenerate(): Promise<QuickConnectGenerateResponse>
 quickConnectRedeem(code: string): Promise<LoginResponse>
@@ -120,7 +121,12 @@ delete(libraryId): Promise<{ success: boolean }>
 scan(libraryId): Promise<OperationQueuedResponse>
 scanPath(libraryId, pathId): Promise<OperationQueuedResponse>
 getIgnoredAssets(libraryId): Promise<Array<{ path; fileName; reason }>>
+uploadLibraryIcon(libraryId, file: Blob): Promise<{ icon: string }>   // 1.6
+deleteLibraryIcon(libraryId): Promise<{ success: boolean }>          // 1.6
+libraryIconUrl(libraryId, version?: string): string                  // 1.6; pass Library.icon as version
 ```
+
+`Library.icon` (**1.6**) is `"lucide:<icon-name>"` for a built-in icon, `"upload:<iso-timestamp>"` for an uploaded image, or `null` for the default icon of the library type. `CreateLibrary` and `UpdateLibrary` accept an optional `icon` with the same values.
 
 ### `api.media` (media files)
 

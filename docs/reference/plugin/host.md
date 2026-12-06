@@ -28,7 +28,7 @@ export default definePlugin({
 | `subtitles` | `subtitleProvider` | Register a subtitle provider |
 | `jobs` / `tasks` | `jobs` | Queue work, cron-style tasks |
 | `routes` | `httpRoute` | Inbound HTTP endpoints |
-| `access` | `accessPolicy` | Stream-play veto |
+| `access` | `accessPolicy` | Stream, download and subtitle veto |
 | `notifications` | `notification` | User notifications |
 | `realtime` | `eventHandler` | WebSocket broadcast (plugin-prefixed) |
 | `storage` | `storage` | Per-plugin KV + blobs |
@@ -253,7 +253,7 @@ interface PluginAccessPolicy {
 }
 ```
 
-Policies sit on the hot path of every play request (server timeout 1 s). See [Access control](/plugins/access-control).
+Policies sit on the hot path of every stream, download and subtitle request (server timeout 1 s). The context names the `resource` (`stream`, `download` or `subtitle`) and the `action` (`play`, `download` or `read`). See [Access control](/plugins/access-control).
 
 ## `playback` — *optional capability `playbackAuthorize`*
 
@@ -370,12 +370,22 @@ around<TId extends PluginOperationId>(id: TId, handler: PluginAroundHandler<TId>
 ## `hooks` — *capability `eventHandler`*
 
 ```ts
-beforeArtifactCreate(handler): void
 beforeMediaRecognition(handler): void
 beforeMetadataSave(handler): void
+beforeArtifactCreate(handler): void
+beforeUserRegister(handler): void      // 1.6
+beforeUserLogin(handler): void         // 1.6, read-only
+beforeUserCreate(handler): void        // 1.6
+beforeProfileCreate(handler): void     // 1.6
+beforeStreamInit(handler): void        // 1.6
+beforeSeek(handler): void              // 1.6
+beforeDownloadQueue(handler): void     // 1.6
+beforeNotificationCreate(handler): void // 1.6, can mute with skip
+beforeLibraryCreate(handler): void     // 1.6
+beforeSettingsUpdate(handler): void    // 1.6
 ```
 
-`host.hooks.*` is the compatibility alias for the older import hooks. Each handler may transform the candidate, return `undefined` to keep it unchanged, or call `rejectPluginHook(message)` to abort deliberately. See [Hooks](/reference/plugin/events#hooks).
+`host.hooks.*` is the compatibility alias for the older import hooks. Each handler may transform the candidate, return `undefined` to keep it unchanged, or call `rejectPluginHook(message)` to abort deliberately. Changes a hook may not make are refused with `plugin.hook_candidate_invalid`. See [Hooks](/reference/plugin/events#hooks) for the candidate and field rules of each hook.
 
 ## See also
 

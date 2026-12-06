@@ -127,7 +127,7 @@ If you drop the hooks example, drop `eventHandler` too. Operation ids and their 
 
 ## Not available yet
 
-`search.query` is the **only** operation in the current SDK contract. There is no generic `host.operations.register` / custom operation id API and no operation for library scans or metadata saves; those pipelines are reachable through `host.hooks.*` only. Do not invent additional operation ids.
+`search.query` is the **only** operation in the current SDK contract. There is no generic `host.operations.register` / custom operation id API and no operation for library scans or metadata saves; those pipelines are reachable through `host.hooks.*` only (see [Hooks](/reference/plugin/events#hooks)). Do not invent additional operation ids.
 
 ## Common error codes and fixes
 
@@ -135,7 +135,8 @@ If you drop the hooks example, drop `eventHandler` too. Operation ids and their 
 |---|---|
 | `plugin.capability_undeclared` | Declare `searchHooks` for operations and `eventHandler` for hooks; add v2 `permissions`. |
 | `plugin.hook_rejected` | A `rejectPluginHook` veto stopped an import pipeline deliberately; not a plugin failure. |
-| `plugin.timeout` | A handler exceeded `hookTimeoutMs` (default 5000 ms); do less work in the handler. |
+| `plugin.hook_candidate_invalid` | A hook changed a field it may not change, or an invalid value; see [Hook reference](/reference/plugin/events#hook-reference). |
+| Hook timeout (no error code) | A hook that exceeded `hookTimeoutMs` is logged and skipped, not a refusal; do less work in the handler. |
 | `plugin.registration_limit.*` | Operation handlers do not register entities, but routes/jobs/providers in the same plugin still have caps. |
 | Handler runs in the wrong order | Priorities decide order; set `priority` in `contributes.operations` and keep handlers independent. |
 | Mutating the given object has no effect | Inputs/outputs are frozen clones — return a new value. |

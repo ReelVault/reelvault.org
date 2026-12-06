@@ -1,12 +1,12 @@
 ---
 title: Access control
-description: Access policies — veto stream playback before it starts (e.g. parental controls, quotas).
+description: Access policies — veto stream playback, downloads and subtitles before they start (e.g. parental controls, quotas).
 outline: [2, 3]
 ---
 
 # Access control
 
-With the `accessPolicy` capability, a plugin can veto playback **before** a stream starts. This is the hook for parental controls, watch-quota plugins, "homework first" locks, per-profile time windows, and so on.
+With the `accessPolicy` capability, a plugin can veto playback **before** a stream starts, and downloads and subtitle requests too. This is the hook for parental controls, watch-quota plugins, "homework first" locks, per-profile time windows, and so on.
 
 ```ts
 await host.access.register({
@@ -33,8 +33,8 @@ interface PluginAccessPolicy {
 interface PluginAccessContext {
   userId: string;
   profileId?: string;
-  resource: "stream";   // today the only guarded resource
-  action: "play";
+  resource: "stream" | "download" | "subtitle";
+  action: "play" | "download" | "read";
   mediaFileId?: string;
 }
 
@@ -45,7 +45,17 @@ interface PluginAccessDenial {
 }
 ```
 
-Return `undefined` to allow. Return a denial to abort the play request — the server refuses to start the stream and surfaces `code` to the client (clients translate the code into their own text; the `message` is for server logs), so use a stable, translatable `code` and a clear `message`.
+Return `undefined` to allow. Return a denial to abort the request — the server refuses it and surfaces `code` to the client (clients translate the code into their own text; the `message` is for server logs), so use a stable, translatable `code` and a clear `message`.
+
+The context says what is being requested:
+
+| `resource` | `action` | Checked on |
+|---|---|---|
+| `stream` | `play` | a playback session's access check, when it starts and on the checks that follow |
+| `download` | `download` | a download request |
+| `subtitle` | `read` | a subtitle request for a media file |
+
+Core checks run first (the profile's playback and download blocks, and the rating ceiling), so a policy is only asked about requests the profile is already allowed to make. Every registered policy is asked for every resource, so a policy that should gate only playback must check `context.resource === "stream"` before it denies.
 
 All registered policies run; **the first denial wins**. Keep policies fast and side-effect-free — they sit on the hot path of every play request. If you need bookkeeping (quotas, "watched minutes today"), persist it in [`host.storage`](/plugins/host-api#hoststorage) from playback lifecycle events instead of writing during `beforeAccess`.
 
