@@ -91,7 +91,50 @@ host.events.on("media.file.ready", ({ libraryId, mediaFileId, metadataId }) => {
 | `playback.lifecycle.progress` | `profileId`, `mediaFileId`, `position`, `duration`, `progressPercent`, `audioStreamIndex?`, `subtitleId?`, `updatedAt` |
 | `playback.lifecycle.stopped` | `sessionId`, `mediaFileId`, `reason`, `stoppedAt` |
 | `playback.progress.updated` | `profileId`, `mediaFileId`, `position`, `duration`, `completed`, `audioStreamIndex?`, `subtitleId?` |
-| `playback.paused` / `playback.resumed` / `playback.completed` | `sessionId`, `mediaFileId`, `profileId?`, `userId?`, `position?`, `isAutomated?` |
+| `playback.paused` / `playback.resumed` | `sessionId`, `mediaFileId`, `profileId?`, `userId?`, `position?`, `isAutomated?` |
+| `playback.completed` | the same fields as `playback.paused`, plus `metadataId?` **1.6** (the title that was completed) |
+| `playback.seeked` **1.6** | `sessionId`, `position` (seconds) |
+
+`playback.seeked` is emitted after the seek has been applied.
+
+### Accounts and profiles **1.6**
+
+| Event | Payload |
+|---|---|
+| `user.registered` | `userId` |
+| `user.logged-in` | `userId`, `method: "password" \| "quick-connect" \| "api-key" \| "plugin"` |
+| `user.logged-out` | `userId` |
+| `user.password-changed` | `userId` |
+| `user.two-factor-changed` | `userId`, `enabled` |
+| `user.created` | `userId` |
+| `user.updated` | `userId` |
+| `user.deleted` | `userId` |
+| `user.banned` | `userId`, `banned` |
+| `profile.created` | `profileId`, `userId` |
+| `profile.deleted` | `profileId`, `userId` |
+| `profile.switched` | `profileId`, `userId` |
+
+Each account and profile event fires after the change is stored.
+
+### Downloads **1.6**
+
+| Event | Payload |
+|---|---|
+| `download.completed` | `downloadId`, `profileId`, `mediaFileId` |
+| `download.failed` | `downloadId`, `profileId`, `mediaFileId`, `reason` |
+
+### Watchlist and ratings **1.6**
+
+| Event | Payload |
+|---|---|
+| `watchlist.changed` | `profileId`, `metadataIds: string[]`, `action: "added" \| "removed" \| "cleared"` |
+| `rating.changed` | `profileId`, `metadataId`, `rating: number \| null` |
+
+### Settings **1.6**
+
+| Event | Payload |
+|---|---|
+| `settings.updated` | `keys: string[]` — the keys the update stored |
 
 ### Notifications
 
@@ -165,11 +208,11 @@ Field rules are the ones the server enforces at the call site. "May change" mean
 | Hook | Candidate | May change | Server rules |
 |---|---|---|---|
 | `beforeUserRegister` | `{ email, name, ip, headers }` | `email`, `name` | `email` must pass the registration email rule and `name` the username rule. `ip` and `headers` are read-only; the `cookie` and `authorization` headers are never passed to the hook. Runs on self-registration. |
-| `beforeUserLogin` | `{ userId, email, ip, method }` | **nothing** (read-only) | The return value is ignored; the hook can only refuse the login with `rejectPluginHook`, and then no session is created. The server runs it for password sign-ins that complete through `/sign-in/email`, `/two-factor/verify-totp` or `/two-factor/verify-backup-code`, and for a quick connect sign-in when the pairing code is authorized, after the credentials were verified and before the session row is written. |
+| `beforeUserLogin` | `{ userId, email, ip, method }` | **nothing** (read-only) | The return value is ignored; the hook can only refuse the login with `rejectPluginHook`, and then no session is created. The server runs it only for password sign-ins that complete through `/sign-in/email`, `/two-factor/verify-totp` or `/two-factor/verify-backup-code`, after the credentials were verified and before the session row is written. |
 | `beforeUserCreate` | `{ email, name, role }` | `name`, `role` | `name` must pass the admin-create name rule. `role` must be `admin` or `user`. `email` is fixed. Runs when an administrator creates an account. |
-| `beforeProfileCreate` | `{ userId, name }` | `name` | `name` must pass the profile name rule and be at most the profile name limit. Runs before the profile's policy and name checks, for a profile created by its owner, by an administrator, or as the first profile of a new account. |
+| `beforeProfileCreate` | `{ userId, name }` | `name` | `name` must pass the profile name rule and be at most the profile name limit. Runs before the profile's policy and name checks. |
 
-`method` in `beforeUserLogin` is a `PluginLoginMethod`: `"password" \| "quick-connect" \| "api-key" \| "plugin"`. The server currently sends `"password"` and `"quick-connect"` to this hook.
+`method` in `beforeUserLogin` is a `PluginLoginMethod`: `"password" \| "quick-connect" \| "api-key" \| "plugin"`. The server currently sends only `"password"` to this hook.
 
 #### Playback and downloads
 

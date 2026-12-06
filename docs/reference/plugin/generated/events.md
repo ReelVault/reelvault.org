@@ -42,6 +42,28 @@ Payload types live in `@reelvault/sdk/plugin` (`PluginEventDataMap`).
 - `media.file.identified`
 - `media.file.technical-data-updated`
 - `media.markers.updated`
+- `user.registered`
+- `user.logged-in`
+- `user.logged-out`
+- `user.password-changed`
+- `user.two-factor-changed`
+- `user.created`
+- `user.updated`
+- `user.deleted`
+- `user.banned`
+- `profile.created`
+- `profile.deleted`
+- `profile.switched`
+- `playback.seeked`
+- `download.completed`
+- `download.failed`
+- `watchlist.changed`
+- `rating.changed`
+- `library.created`
+- `library.deleted`
+- `settings.updated`
+- `media.file.reassigned`
+- `media.file.deleted`
 
 ## Worked payload example
 
@@ -59,4 +81,4 @@ host.events.on("media.file.ready", ({ libraryId, mediaFileId, metadataId }) => {
 
 `size`, `sourceMtimeMs` and `audioChanged` are the source revision's freshness fingerprint ([Host API](/plugins/host-api#hostmedia)); see [Plugin events & hooks](/reference/plugin/events) for every payload.
 
-SDK contract version: `1.4.0`.
+SDK contract version: `1.5.0`.

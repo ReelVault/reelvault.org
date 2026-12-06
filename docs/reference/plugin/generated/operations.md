@@ -111,4 +111,4 @@ host.operations.after("trending.rank", (_input, output) => {
 
 `before` and `after` may return `undefined` to keep the current value; `around` must return the operation's output. A `rejectPluginOperation(message)` stops the chain without counting it as a plugin failure.
 
-SDK contract version: `1.4.0`.
+SDK contract version: `1.5.0`.

@@ -271,22 +271,6 @@ terminate(sessionId: string, reason?: string): Promise<boolean>
 
 A denial stops playback; `terminate` ends an already running session. Both calls are time-boxed by the host.
 
-## `playback` — *optional capability `playbackAuthorize`*
-
-Absent for plugins that do not declare the capability.
-
-```ts
-authorize(context: {
-  sessionId: string;
-  mediaFileId: string;
-  profileId: string;
-  userId: string;
-}): Promise<{ allowed: boolean; code?: string }>
-terminate(sessionId: string, reason?: string): Promise<boolean>
-```
-
-A denial stops playback; `terminate` ends an already running session. Both calls are time-boxed by the host.
-
 ## `notifications` — *capability `notification`*
 
 ```ts
@@ -401,7 +385,7 @@ beforeLibraryCreate(handler): void     // 1.6
 beforeSettingsUpdate(handler): void    // 1.6
 ```
 
-`host.hooks.*` is the compatibility alias for the older import hooks. Each handler may transform the candidate, return `undefined` to keep it unchanged, or call `rejectPluginHook(message)` to abort deliberately. See [Hooks](/reference/plugin/events#hooks).
+`host.hooks.*` is the compatibility alias for the older import hooks. Each handler may transform the candidate, return `undefined` to keep it unchanged, or call `rejectPluginHook(message)` to abort deliberately. Changes a hook may not make are refused with `plugin.hook_candidate_invalid`. See [Hooks](/reference/plugin/events#hooks) for the candidate and field rules of each hook.
 
 ## See also
 

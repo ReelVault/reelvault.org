@@ -30,4 +30,4 @@ Values below are taken verbatim from the SDK contract; use them instead of hard-
 | `eventHandlerTimeoutMs` | 5000 |
 | `eventConcurrency` | 8 |
 
-SDK contract version: `1.4.0`.
+SDK contract version: `1.5.0`.
