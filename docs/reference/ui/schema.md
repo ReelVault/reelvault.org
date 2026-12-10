@@ -114,6 +114,24 @@ type PluginSchemaAction =
 
 `path` values are plugin-relative (the host prefixes `/v1/plugins/<id>`). `refresh` lists data-source names to re-fetch after success.
 
+### Refresh button
+
+A `refresh` action re-fetches named data sources without calling a route. Its `sources` must match keys in the surface's `data`:
+
+```ts
+import { button, defineSchema, text } from "@reelvault/sdk/ui/schema";
+
+export default defineSchema({
+  data: { status: { path: "/status" } },
+  body: [
+    text("Status: {{data.status.state}}"),
+    button("Refresh", { type: "refresh", sources: ["status"] }, { variant: "outline" }),
+  ],
+});
+```
+
+`button` takes `(label, action, options?)`. Omit `sources` (`{ type: "refresh" }`) to re-fetch every data source.
+
 ## Conditions
 
 ```ts

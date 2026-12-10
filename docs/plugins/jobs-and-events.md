@@ -6,7 +6,7 @@ outline: [2, 3]
 
 # Jobs, events & hooks
 
-Most plugins need to do work outside a request: fetch something in the background, react to a file being added, or adjust a title before it is saved. This page covers the four tools for that — jobs, scheduled tasks, events and hooks — plus notifications and realtime.
+Most plugins need to do work outside a request: fetch something in the background, react to a file being added, or adjust a title before it is saved. This page covers jobs, scheduled tasks, events, operations and the legacy hooks, plus notifications and realtime.
 
 ## Jobs
 
@@ -65,7 +65,7 @@ Requires the `jobs` capability. Triggers follow the shared `TaskTrigger` contrac
 
 ## Events
 
-With the `eventHandler` capability you can subscribe to every typed server event (21 today). Handlers receive a frozen envelope (`eventId`, `payloadVersion: 1`, `occurredAt`, `correlationId`) plus event-specific fields:
+With the `eventHandler` capability you can subscribe to typed server events. The current event names are generated from the SDK contract in [Generated events](/reference/plugin/generated/events); payloads are typed by `PluginEventDataMap` in `@reelvault/sdk/plugin` and listed in [Plugin events](/reference/plugin/events). Handlers receive a frozen envelope (`eventId`, `payloadVersion: 1`, `occurredAt`, `correlationId`) plus event-specific fields:
 
 ```ts
 host.events.on("media.file.ready", async ({ libraryId, mediaFileId, metadataId }) => {
@@ -73,33 +73,35 @@ host.events.on("media.file.ready", async ({ libraryId, mediaFileId, metadataId }
 });
 ```
 
-The full map (`PluginEventDataMap`, from `@reelvault/sdk/plugin`):
-
-| Group | Events |
-|---|---|
-| Plugin | `plugin.enabled`, `plugin.disabled` |
-| Library | `library.scan.started`, `library.scan.completed` |
-| Media files | `media.file.discovered`, `media.file.ready`, `media.file.unavailable`, `media.file.identified`, `media.file.technical-data-updated` |
-| Metadata | `metadata.search.requested`, `metadata.saved`, `metadata.refreshed` |
-| Artifacts | `artifact.created` |
-| Markers | `media.markers.updated` |
-| Playback | `playback.session.started`, `playback.session.ended`, `playback.lifecycle.started`, `playback.lifecycle.progress`, `playback.lifecycle.stopped`, `playback.progress.updated` |
-| Notifications | `notification.created` |
+Events notify you **after** something happened; they cannot change the result. To intercept a pipeline before or after the core call, use [operations](#operations).
 
 Two idioms worth copying:
 
 - **Freshness**: key caches on `host.media.getRevision(id)` and invalidate on `media.file.technical-data-updated` (carries `size`, `sourceMtimeMs`, `audioChanged`).
 - **Fulfillment**: watch `media.file.ready` and match against your own storage to implement "notify me when it lands in the library" flows.
 
-## Hooks
+When logging from a handler, keep the message constant and put volatile ids in structured metadata — see [Stable log messages](/cookbook/event-subscriber#stable-log-messages).
 
-Hooks intercept core import pipelines **before** they complete. A hook may transform the candidate (return the changed one) or veto it; returning `undefined` keeps the candidate unchanged. To abort the operation entirely, veto it:
+## Operations
+
+`host.operations` is the main interception API: typed before/around/after handlers on named core operations. It requires the capability listed for the operation in [Generated operations](/reference/plugin/generated/operations). `host.hooks.*` remains as a compatibility alias for the older import hooks below.
+
+```ts
+host.operations.before("search.query", (input) => ({ ...input, limit: 10 }));
+host.operations.after("search.query", (_input, output) => ({ ...output }));
+```
+
+A `before` or `after` handler that returns `undefined` keeps the current value unchanged. To abort the pipeline deliberately, call `rejectPluginOperation(message)`; it stops the chain without counting as a plugin failure. See [Operations](/plugins/operations) for phase semantics and the zero-cost path.
+
+## Hooks (compatibility)
+
+`host.hooks.*` predates `host.operations` and still intercepts the core import pipelines **before** they complete. A hook may transform the candidate (return the changed one); returning `undefined` **keeps the candidate unchanged**. To abort the operation entirely, veto it with `rejectPluginHook`:
 
 ```ts
 import { rejectPluginHook } from "@reelvault/sdk/plugin";
 
 host.hooks.beforeMetadataSave(({ candidate }) => {
-  if (isJunk(candidate)) return undefined;        // skip this save
+  if (isJunk(candidate)) return undefined;        // keep the candidate as-is
   return { ...candidate, title: cleanup(candidate.title) };  // transform
 });
 
@@ -108,13 +110,18 @@ host.hooks.beforeMediaRecognition(({ candidate }) => {
 });
 ```
 
-| Hook | Context | Pipeline |
-|---|---|---|
-| `beforeMediaRecognition` | `{ candidate: { type, title, year?, season?, episode? } }` | filename → title recognition |
-| `beforeMetadataSave` | `{ candidate: MetadataCandidate }` | metadata import/save |
-| `beforeArtifactCreate` | `{ candidate: { mediaFileId, kind, contentType, size } }` | artifact writes |
+| Hook | Pipeline |
+|---|---|
+| `beforeMediaRecognition` | filename → title recognition |
+| `beforeMetadataSave` | metadata import, save and refresh |
+| `beforeArtifactCreate` | artifact writes |
+| `beforeUserRegister`, `beforeUserLogin` (read-only), `beforeUserCreate`, `beforeProfileCreate` **1.6** | sign-up, sign-in, account and profile creation |
+| `beforeStreamInit`, `beforeSeek`, `beforeDownloadQueue` **1.6** | playback start and switch, seeks, download queueing |
+| `beforeNotificationCreate` (can mute with `skip`), `beforeLibraryCreate`, `beforeSettingsUpdate` **1.6** | notifications, library creation, settings updates |
 
-`rejectPluginHook(message)` throws `PluginHookRejection` — the pipeline stops **without** counting the stop as a plugin failure.
+Each hook's candidate, the fields it may change and the rules core enforces are listed in [Plugin events & hooks](/reference/plugin/events#hook-reference).
+
+`rejectPluginHook(message)` throws `PluginHookRejection` — the pipeline stops **without** counting the stop as a plugin failure. The server answers the refused action with `plugin.hook_rejected` (HTTP 403); a change a hook may not make, or an invalid value, is refused with `plugin.hook_candidate_invalid` (HTTP 400).
 
 ## Notifications
 

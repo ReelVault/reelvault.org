@@ -28,7 +28,7 @@ interface MetadataProvider {
   // optional
   getDetailsByExternalIds?(type, identifiers: ExternalIdentifiers): Promise<ProviderMetadataResult | null>;
   getImages?(type, externalId): Promise<ProviderImageResult[]>;
-  getPersonDetails?(externalId): Promise<ProviderPersonResult | null>;
+  getPersonDetails?(externalId, hints?): Promise<ProviderPersonResult | null>;
   discover?(request: ProviderDiscoveryRequest): Promise<ProviderDiscoveryPage>;
   getGenres?(type): Promise<ProviderResultGenre[]>;
   test?(): Promise<boolean>;    // quick configuration check (e.g. API key)
@@ -39,7 +39,7 @@ interface MetadataProvider {
 
 ### Request hints (language)
 
-The last argument of `search`/`getDetails`/`getSeasonDetails`/`getEpisodeDetails` is an optional `ProviderRequestHints` object, currently `{ language?: string }`. The host fills it from the **library's metadata-language override** during library scans — prefer it over your own static config when present, so per-library overrides work end to end:
+The last argument of `search`/`getDetails`/`getSeasonDetails`/`getEpisodeDetails` is an optional `ProviderRequestHints` object, currently `{ language?: string }`. The host fills it from the **library's metadata-language override** during library scans — prefer it over your own static config when present, so per-library overrides work end to end. `getPersonDetails(externalId, hints?)` takes the same optional argument **1.6**: a person's biography is requested in the language the host chose for it (the language of the library that holds most of the person's titles, or the provider's default when that library sets no override), and each language is cached separately. Providers that ignore the hint keep their default language. For example, in `getDetails`:
 
 ```ts
 async getDetails(type, externalId, hints) {

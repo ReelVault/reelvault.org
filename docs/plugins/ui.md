@@ -188,7 +188,7 @@ The host resolves against the active app locale, then the plugin's `defaultLocal
 
 Put frontend sources in `ui/` with a `package.json` whose `build` script emits a single ESM module at `ui/dist/index.js` (import CSS with `?inline` so Shadow DOM picks it up). The starter lives in the standalone [plugin-template](https://github.com/ReelVault/plugin-template) repo; the catalog builder in `plugins` runs the same UI build for cataloged plugins.
 
-Two development-loop gotchas: `schemaRef` files are read from `ui/dist/` — run the build before reloading, or inline the schema while iterating; and a custom-element `entry` is served from `ui/dist/index.js`, so the built bundle must exist next to the sources for the page to load.
+Two development-loop gotchas: `schemaRef` files are read from `ui/dist/` — run the build before reloading, or inline the schema while iterating; and a custom-element `entry` is served from `ui/dist/index.js`, so the built bundle must exist next to the sources for the page to load. In a source checkout, `ui.json` therefore uses `./ui/dist/...`; when the build script packs a zip it rewrites `entry` and every `schemaRef` to `./dist/ui/...`, matching the zip layout without changing the source file. Rebuild before reloading a checkout so those assets are current.
 
 Administrators can hide any of these surfaces from the plugin's **Interface** card, without disabling the plugin (1.3.0). The switches are stored by the server. After an upgrade, switches that point at items the new version no longer declares are removed.
 

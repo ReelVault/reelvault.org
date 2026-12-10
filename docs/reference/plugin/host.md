@@ -6,7 +6,7 @@ outline: [2, 3]
 
 # `PluginHost`
 
-`setup(host)` receives the `PluginHost` — the only door between a plugin and the server. Every namespace is gated by a [capability](/plugins/manifest#capabilities) declared in `plugin.json` and asserted at runtime.
+`setup(host)` receives the `PluginHost` — the only door between a plugin and the server. Every namespace is gated by a [capability](/plugins/manifest#capabilities) declared in `plugin.json` and asserted at runtime. Current capability names come from [Generated capabilities](/reference/plugin/generated/capabilities); operation ids, capabilities and phases come from [Generated operations](/reference/plugin/generated/operations).
 
 ```ts
 import { definePlugin, type PluginHost } from "@reelvault/sdk/plugin";
@@ -28,18 +28,20 @@ export default definePlugin({
 | `subtitles` | `subtitleProvider` | Register a subtitle provider |
 | `jobs` / `tasks` | `jobs` | Queue work, cron-style tasks |
 | `routes` | `httpRoute` | Inbound HTTP endpoints |
-| `access` | `accessPolicy` | Stream-play veto |
+| `access` | `accessPolicy` | Stream, download and subtitle veto |
 | `notifications` | `notification` | User notifications |
 | `realtime` | `eventHandler` | WebSocket broadcast (plugin-prefixed) |
 | `storage` | `storage` | Per-plugin KV + blobs |
 | `markers` | `markers` | Intro/credits/recap markers |
 | `events` | `eventHandler` | Subscribe to server events |
-| `hooks` | `eventHandler` | Transform/veto metadata import pipelines |
+| `operations` | Per operation (see generated operations) | Typed before/around/after interception |
+| `hooks` | `eventHandler` | Compatibility alias for the older import hooks |
+| `mediaWrite` / `metadataWrite` / `playback` / `authProviders` / `notificationChannels` | Optional capabilities | Opt-in write, authorization and delivery surfaces |
 
 ## `logger` / `config`
 
 ```ts
-readonly logger: Logger;                            // pino-style; child loggers available
+readonly logger: Logger;                            // info(message, meta?); child loggers available
 readonly config: Readonly<Record<string, unknown>>; // run through your config schema's parse
 ```
 
@@ -65,6 +67,18 @@ interface PluginMediaRevision {
 
 `getRevision` is the **freshness fingerprint** for derived data: key caches on it and invalidate on `media.file.technical-data-updated`. `listAllMediaFiles` without paging does a full table scan — page it.
 
+## `mediaWrite` — *optional capability `mediaWrite`*
+
+Absent for plugins that do not declare the capability.
+
+```ts
+move(mediaFileId: string, targetDirectory: string): Promise<PluginMediaFile>
+rename(mediaFileId: string, fileName: string): Promise<PluginMediaFile>
+delete(mediaFileId: string, options?: { deleteFile?: boolean }): Promise<{ readonly success: true }>
+```
+
+Paths are resolved and confined to a configured library root by the host; absolute paths, `..` traversal and symlinks are refused. `rename` takes a plain file name. Writes are audited with the plugin id and re-validated server-side.
+
 ## `metadata` — *capability `metadataRead`*
 
 ```ts
@@ -85,6 +99,19 @@ interface MetadataAvailability {
 ```
 
 One lookup per id is a table scan — use `findManyByExternalIds` for more than a couple of ids.
+
+## `metadataWrite` — *optional capability `metadataWrite`*
+
+Absent for plugins that do not declare the capability.
+
+```ts
+update(metadataId: string, patch: PluginMetadataPatch): Promise<MetadataItem>
+setUserRating(update: { metadataId: string; profileId: string; rating: number | null }): Promise<void>
+setTags(metadataId: string, tags: string[]): Promise<void>
+setWatched(update: { metadataId: string; profileId: string; watched: boolean; watchedAt?: string }): Promise<void>
+```
+
+`PluginMetadataPatch` is an allow-list (`title`, `originalTitle`, `overview`, `tagline`, `releaseDate`, `contentRating`); ids, relations and locked fields cannot be written. Every call is audited and re-validated on the server.
 
 ## `artifacts` — *capabilities `artifactsRead` / `artifactsWrite`*
 
@@ -139,6 +166,27 @@ getGenres(type: ProviderMediaType, providerId?: string): Promise<ProviderResultG
 ```
 
 Full contracts are in [Metadata & subtitle providers](/plugins/providers).
+
+## `authProviders` — *optional capability `authProvider`*
+
+Registration requires explicit administrator consent (manifest `permissions`); the surface is absent without the capability.
+
+```ts
+register(provider: PluginAuthProvider): Promise<void>
+
+interface PluginAuthProvider {
+  readonly id: string;
+  readonly displayName: string;
+  authenticate(input: { username: string; password: string }): Promise<{
+    externalId: string;
+    username?: string;
+    displayName?: string;
+    email?: string;
+  } | null>;
+}
+```
+
+The server maps or creates the user from `externalId` and issues the session; plugins never mint tokens.
 
 ## `subtitles` — *capability `subtitleProvider`*
 
@@ -205,7 +253,23 @@ interface PluginAccessPolicy {
 }
 ```
 
-Policies sit on the hot path of every play request (server timeout 1 s). See [Access control](/plugins/access-control).
+Policies sit on the hot path of every stream, download and subtitle request (server timeout 1 s). The context names the `resource` (`stream`, `download` or `subtitle`) and the `action` (`play`, `download` or `read`). See [Access control](/plugins/access-control).
+
+## `playback` — *optional capability `playbackAuthorize`*
+
+Absent for plugins that do not declare the capability.
+
+```ts
+authorize(context: {
+  sessionId: string;
+  mediaFileId: string;
+  profileId: string;
+  userId: string;
+}): Promise<{ allowed: boolean; code?: string }>
+terminate(sessionId: string, reason?: string): Promise<boolean>
+```
+
+A denial stops playback; `terminate` ends an already running session. Both calls are time-boxed by the host.
 
 ## `notifications` — *capability `notification`*
 
@@ -232,6 +296,19 @@ createForAdmins(notification: Omit<PluginNotification, "userId" | "profileId">):
 ```
 
 `createForAdmins` sends one notification to every administrator. Each recipient counts against the daily limit. A failed recipient does not stop the others; the first failure is reported back to the plugin.
+
+## `notificationChannels` — *capability `notificationChannel`*
+
+```ts
+register(channel: PluginNotificationChannel): void
+
+interface PluginNotificationChannel {
+  readonly id: string;
+  deliver(notification: OutgoingNotification): Promise<void>;
+}
+```
+
+A channel receives every outgoing notification (id, user/profile, type, title, message, link and data). Use it for external delivery targets such as a webhook; see [Notify Webhook](/plugins/examples).
 
 ## `realtime` — *capability `eventHandler`*
 
@@ -260,7 +337,7 @@ deleteBlob(key: string): Promise<void>
 
 `update` is an atomic read-modify-write — the host locks per key, so concurrent updates cannot lose writes. SDK helpers `readStored(storage, key, schema)` and `updateStored(storage, key, schema, updater)` add TypeBox validation and typing.
 
-Limits: value ≤ **64 KiB**; key ≤ 128 chars matching `[A-Za-z0-9._-]`; blobs ≤ **20 MiB** each with a **100 MiB** total per plugin; `list` returns at most 10,000 keys. The namespace is per-plugin.
+Limits: value ≤ **64 KiB**; key ≤ 128 chars matching `^[A-Za-z0-9][A-Za-z0-9._-]*$`; blobs ≤ **20 MiB** each with a **100 MiB** total per plugin; `list` returns at most 10,000 keys. The namespace is per-plugin. Verbatim contract values are in [Generated limits](/reference/plugin/generated/limits).
 
 ## `markers` — *capability `markers`*
 
@@ -278,17 +355,37 @@ Scoping is strict: you can only touch markers your plugin created; manual and ot
 on<TEvent extends PluginEventName>(event: TEvent, handler: PluginEventHandler<TEvent>): void
 ```
 
-All events and payloads are listed in [Plugin events](/reference/plugin/events).
+All event names are listed in [Generated events](/reference/plugin/generated/events); payloads are typed by `PluginEventDataMap` in [Plugin events](/reference/plugin/events).
+
+## `operations` — *capability depends on the operation*
+
+```ts
+before<TId extends PluginOperationId>(id: TId, handler: PluginBeforeHandler<TId>): void
+after<TId extends PluginOperationId>(id: TId, handler: PluginAfterHandler<TId>): void
+around<TId extends PluginOperationId>(id: TId, handler: PluginAroundHandler<TId>): void
+```
+
+`host.operations` is the main interception API. Ids, required capabilities and phases are in [Generated operations](/reference/plugin/generated/operations); semantics are in the [operations guide](/plugins/operations). `before`/`after` handlers may return `undefined` to keep the current value.
 
 ## `hooks` — *capability `eventHandler`*
 
 ```ts
-beforeArtifactCreate(handler): void
 beforeMediaRecognition(handler): void
 beforeMetadataSave(handler): void
+beforeArtifactCreate(handler): void
+beforeUserRegister(handler): void      // 1.6
+beforeUserLogin(handler): void         // 1.6, read-only
+beforeUserCreate(handler): void        // 1.6
+beforeProfileCreate(handler): void     // 1.6
+beforeStreamInit(handler): void        // 1.6
+beforeSeek(handler): void              // 1.6
+beforeDownloadQueue(handler): void     // 1.6
+beforeNotificationCreate(handler): void // 1.6, can mute with skip
+beforeLibraryCreate(handler): void     // 1.6
+beforeSettingsUpdate(handler): void    // 1.6
 ```
 
-Each handler may transform the candidate, return `undefined` to skip the operation, or call `rejectPluginHook(message)` to abort deliberately. See [Hooks](/reference/plugin/events#hooks).
+`host.hooks.*` is the compatibility alias for the older import hooks. Each handler may transform the candidate, return `undefined` to keep it unchanged, or call `rejectPluginHook(message)` to abort deliberately. Changes a hook may not make are refused with `plugin.hook_candidate_invalid`. See [Hooks](/reference/plugin/events#hooks) for the candidate and field rules of each hook.
 
 ## See also
 

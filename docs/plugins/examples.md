@@ -15,9 +15,11 @@ The [plugins](https://github.com/ReelVault/plugins) repository holds the first-p
 | **cinemamode** | integrations | Plays random trailers of similar titles from your library before a movie starts | `playbackPreRoll`, `providerAccess` (`discover` for similar titles), storage, HTTP routes |
 | **trailers** | integrations | On-demand trailer lookup and playback for catalog titles | HTTP routes, `host.metadata`, storage, jobs; declarative schema page + dialog, `details-action-bar` slot |
 | **media-requests** | automation | Users request missing movies and series; admins approve; users get notified when a title lands in the library | HTTP routes with user/admin access, `providerAccess` (search, details, seasons, genres, discovery), `media.file.ready` fulfillment, notifications, realtime, storage, jobs, custom-element pages, `searchProvider` |
+| **collection-gaps** | metadata | Shows TMDB collections in your library whose titles are missing | HTTP routes, `host.http.fetch`, `host.metadata`, storage, declarative schema UI |
 | **community-markers** | metadata | Community-shared intro, credits and recap markers with upvote/downvote voting | `host.markers`, realtime broadcasts, HTTP routes, storage, custom-element admin page + dialog |
 | **bug-reports** | other | In-app bug reporting that lands straight in the admin panel | Declarative schema page + dialog + slot, `context.pageUrl` / `context.device` capture, HTTP routes, scheduled tasks, notifications |
 | **webhooks** | automation | Sends server event notifications to user-configured endpoints (Discord, Telegram, any JSON API) | `eventHandler` subscriptions, outbound `host.http.fetch`, storage, declarative schema admin page |
+| **notify-webhook** | automation | Delivers every in-app notification to a JSON webhook endpoint | `notificationChannel`, outbound `host.http.fetch`, config schema |
 
 ## Reading them as documentation
 
@@ -41,6 +43,8 @@ Where to look, by topic:
 - **Building a request/approval workflow?** `media-requests` is the end-to-end case study: routes + events + notifications + a full UI.
 - **Extending playback?** `cinemamode` is the `playbackPreRoll` example (trailers before a movie); `community-markers` shows `host.markers` plus live voting over realtime.
 - **Reacting to server events?** `webhooks` subscribes generically with `host.events.on` and pushes outbound with `host.http.fetch`.
+- **Finding missing titles in a collection?** `collection-gaps` combines provider lookups, cached storage and a declarative schema UI.
+- **Forwarding in-app notifications?** `notify-webhook` registers a `notificationChannel` and posts each notification to a configured webhook.
 - **A small schema-only UI?** `bug-reports` does almost everything with declarative schemas.
 
 ## Adding yours

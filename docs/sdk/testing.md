@@ -43,9 +43,9 @@ Every registration is recorded on a public, readonly array:
 
 - `host.config` — the plugin configuration (constructor argument).
 - `host.setMediaFile(...)` / `host.setMetadataItem(...)` — seed media files and metadata, read back with `host.media.get(id)` / `host.metadata.get(id)`.
-- `host.storage` — real key/value and blob semantics in memory (`get/set/delete/list`, `putBlob/getBlob/deleteBlob` with expiry metadata).
-- `host.markers` — in-memory marker storage per media file.
-- `host.artifacts.write(...)` — stores content in memory and runs registered `beforeArtifactCreate` hooks first, exactly like production.
+- `host.storage` — JSON key/value and blob semantics in memory (`get/set/delete/list`, `putBlob/getBlob/deleteBlob` with expiry metadata). Values are serialized as JSON and `update` holds a per-key lock, as in production.
+- `host.markers` — in-memory marker storage scoped to the test plugin's id. `set` and `clear` emit `media.markers.updated`; seed markers from other sources with `host.setExistingMarkers(...)` to test that scoping. Seed a media file with `host.setMediaFile(...)` before writing markers or artifacts.
+- `host.artifacts.write(...)` — stores content in memory and runs registered `beforeArtifactCreate` hooks first, with the same identity validation, timeouts and error codes as production.
 
 ## Driving events and hooks
 
@@ -64,7 +64,7 @@ const candidate = await host.runBeforeMetadataSave({ type: "movie", title: "Arri
 const denial = await host.checkAccess({ userId: "u1", resource: "stream", action: "play", mediaFileId: "mf-1" });
 ```
 
-`emit` wraps payloads in the same envelope production uses (`eventId`, `payloadVersion: 1`, `occurredAt`, `correlationId`), so handlers receive exactly what they would in the server.
+`emit` wraps payloads in the same envelope production uses (`eventId`, `payloadVersion: 1`, `occurredAt`, `correlationId`), so handlers receive exactly what they would in the server. Like the server, the host isolates and times out handlers — a throwing or slow handler is logged and skipped, never propagated to the caller. Access policies are also fail-closed: a throwing or slow `beforeAccess` returns `PLUGIN_ACCESS_UNAVAILABLE`. To test timeouts quickly, pass `hookTimeoutMs`, `accessPolicyTimeoutMs` or `eventHandlerTimeoutMs` to `createPluginTestHost`; the defaults are the server's 5 s / 1 s / 5 s.
 
 ## Unconfigured lookups return empty
 
@@ -75,4 +75,4 @@ host.providers.getDetails = async (_providerId, type, externalId) =>
   type === "movie" ? makeFakeDetails(externalId) : null;
 ```
 
-`PluginTestHost` lives in the SDK repo at [`testing/`](https://github.com/ReelVault/sdk/tree/main/testing) and is exercised by the SDK's own `types.test.ts`, which is a good reference for realistic setups.
+`PluginTestHost` lives in the SDK repo at [`testing/`](https://github.com/ReelVault/sdk/tree/main/testing) and is exercised by the SDK's own `testing/index.test.ts`, which is a good reference for realistic setups.

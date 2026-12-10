@@ -6,11 +6,11 @@ outline: [2, 3]
 
 # Host API
 
-`setup(host)` receives the `PluginHost` — the only door between your plugin and the server. Every namespace below is gated by a [capability](/plugins/manifest#capabilities); the signature lists are exact (from `sdk/plugin/types.ts` in the server repo).
+`setup(host)` receives the `PluginHost` — the only door between your plugin and the server. Every namespace below is gated by a [capability](/plugins/manifest#capabilities); the signature lists are exact (from `sdk/plugin/types.ts` in the SDK repo). The authoritative capability names are generated in [Generated capabilities](/reference/plugin/generated/capabilities); operation ids and their required capabilities are in [Generated operations](/reference/plugin/generated/operations).
 
 | Namespace | Capability | Purpose |
 |---|---|---|
-| `host.logger` / `host.config` | — | Structured logging (pino-style), typed plugin configuration |
+| `host.logger` / `host.config` | — | Structured logging (`message`, optional `meta`), typed plugin configuration |
 | `host.media` | `mediaAnalyzer` (register) / `mediaRead` (reads) | Media files, revisions, analyzers |
 | `host.metadata` | `metadataRead` | Catalog titles, external-id lookups |
 | `host.artifacts` | `artifactsRead` / `artifactsWrite` | Read or attach files to media (trickplay, chapters…) |
@@ -20,20 +20,21 @@ outline: [2, 3]
 | `host.subtitles` | `subtitleProvider` | Register a subtitle provider |
 | `host.jobs` / `host.tasks` | `jobs` | Queue work, cron-style tasks |
 | `host.routes` | `httpRoute` | Inbound HTTP endpoints |
-| `host.access` | `accessPolicy` | Stream-play veto |
+| `host.access` | `accessPolicy` | Stream, download and subtitle veto |
 | `host.notifications` | `notification` | User notifications |
 | `host.realtime` | `eventHandler` | WebSocket broadcast (plugin-prefixed) |
 | `host.storage` | `storage` | Per-plugin KV + blobs |
 | `host.markers` | `markers` | Intro/credits/recap markers (plugin-scoped) |
 | `host.events` | `eventHandler` | Subscribe to server events |
-| `host.hooks` | `eventHandler` | Transform/veto metadata import pipelines |
+| `host.operations` | Per operation (see generated operations) | Typed before/around/after interception |
+| `host.hooks` | `eventHandler` | Compatibility alias for the older import hooks |
 
-A few namespaces have their own page: [providers](/plugins/providers), [jobs, events & hooks](/plugins/jobs-and-events), [routes](/plugins/http-routes), [access](/plugins/access-control).
+A few namespaces have their own page: [providers](/plugins/providers), [jobs, events & hooks](/plugins/jobs-and-events), [operations](/plugins/operations), [routes](/plugins/http-routes), [access](/plugins/access-control).
 
 ## `host.logger` / `host.config`
 
 ```ts
-host.logger.info({ mediaFileId }, "analyzing file");  // pino-style, child loggers available
+host.logger.info("analyzing file", { mediaFileId });  // message first, structured meta second
 const apiKey = host.config.apiKey;                     // typed from defineConfig
 ```
 
@@ -126,6 +127,16 @@ clear(mediaFileId): Promise<void>;
 ```
 
 Write intro/credits/recap markers for players to consume. Scoping is strict: you can only touch markers your plugin created — other plugins' and manual markers are invisible to you. Marker changes emit `media.markers.updated`.
+
+## `host.operations`
+
+```ts
+before<TId extends PluginOperationId>(id: TId, handler: PluginBeforeHandler<TId>): void;
+after<TId extends PluginOperationId>(id: TId, handler: PluginAfterHandler<TId>): void;
+around<TId extends PluginOperationId>(id: TId, handler: PluginAroundHandler<TId>): void;
+```
+
+`host.operations` is the main interception API. Each operation declares its own capability and phases in [Generated operations](/reference/plugin/generated/operations); `host.hooks.*` remains as a compatibility alias. Returning `undefined` from `before`/`after` keeps the current value. See [Operations](/plugins/operations) for semantics.
 
 ## `host.realtime`
 

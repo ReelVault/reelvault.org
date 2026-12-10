@@ -51,3 +51,4 @@ Build on ReelVault with the typed TypeScript SDK, or write a plugin that runs in
 - [SDK overview](/sdk/): the `@reelvault/sdk` package and its entry points.
 - [Write a plugin](/plugins/getting-started): from an empty folder to a published plugin.
 - [Reference](/reference/): exact signatures for the client, the plugin host and the UI kit.
+- [Generated plugin reference](/reference/plugin/generated/capabilities): capability names, operations, events and limits from the SDK contract.

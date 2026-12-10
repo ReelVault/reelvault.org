@@ -8,7 +8,7 @@ outline: [2, 3]
 
 ## `plugin.json`
 
-Read **before** your module is imported — the contract that decides whether your code runs.
+Read **before** your module is imported — the contract that decides whether your code runs. `apiVersion` may be `1` (the default when omitted) or `2`; v2 adds the fields below.
 
 ```ts
 interface PluginManifest {
@@ -20,6 +20,30 @@ interface PluginManifest {
   description?: string;
   homepage?: string;
   license?: string;
+  minServerVersion?: string;
+  csp?: PluginCspDirectives;
+  apiVersion?: 1 | 2;
+  isolation?: "in-process" | "process" | "wasm";
+  permissions?: PluginPermission[];
+  contributes?: PluginContributions;
+  dependencies?: PluginDependency[];
+  conflictsWith?: string[];
+  provides?: PluginServiceContract[];
+  requires?: PluginServiceContract[];
+  hosts?: string[];
+  quotas?: {
+    storageBytes?: number;
+    httpRequestsPerMinute?: number;
+    cpuMsPerCall?: number;
+    memoryBytes?: number;
+  };
+  checksum?: string;
+  signature?: string;
+}
+
+interface PluginPermission {
+  name: PluginCapabilityName;
+  reason: string;
 }
 ```
 
@@ -28,42 +52,26 @@ interface PluginManifest {
 | `id` | Reverse-domain identifier. Only `[A-Za-z0-9._-]`. |
 | `version` | Your plugin's semver. |
 | `entry` | Module path, relative to the plugin directory, default-exporting the plugin object. |
-| `capabilities` | What the plugin uses from the host. Using an undeclared capability aborts loading. |
+| `capabilities` | What the plugin uses from the host. Using an undeclared capability aborts loading. See [generated capabilities](/reference/plugin/generated/capabilities). |
 | `description` / `homepage` / `license` | Metadata for catalogs and the admin UI. |
+| `minServerVersion` | Oldest server release allowed to install the plugin. |
+| `apiVersion` | Plugin manifest version (`1` or `2`), not the catalog `apiVersion`. |
+| `permissions` | v2 only: a `{ name, reason }` entry for every capability; coverage and non-empty reasons are validated. Grant enforcement is implemented separately. |
+| `isolation` | `in-process` is the default and the only supported value in 1.4.0. |
+| `contributes` | Declarative operations/events/providers/routes/jobs/ui/services metadata; see [generated operations](/reference/plugin/generated/operations). |
+| `dependencies` / `conflictsWith` / `provides` / `requires` | Declared plugin dependencies, conflicts and `{ id, version }` service contracts. |
+| `hosts` | Plain `http(s)` hosts the plugin is authored for; outbound access is still governed by `plugins.http.allowedDomains`. |
+| `quotas` | Requested per-plugin limits (`storageBytes`, `httpRequestsPerMinute`, `cpuMsPerCall`, `memoryBytes`), range-checked by the validator. |
+| `checksum` / `signature` | Package integrity digest and optional catalog signature. |
+| `csp` | Extra content-only CSP sources (`img-src`, `media-src`, `connect-src`, `font-src`, `frame-src`). |
+
+Full v1/v2 semantics and a v2 example are in [Manifest & capabilities](/plugins/manifest).
 
 ## Capabilities
 
-Capabilities are the only access gate — there is no separate permission list.
+Capabilities are the host access gate: each `host.*` call asserts the matching capability at runtime. v2 additionally requires a `permissions` entry with a `reason` for every declared capability; that coverage requirement is validated when the manifest is read.
 
-```ts
-type PluginCapabilityName =
-  | "metadataProvider" | "providerAccess" | "subtitleProvider" | "mediaAnalyzer"
-  | "mediaRead" | "metadataRead" | "artifactsRead" | "artifactsWrite" | "ffmpegRun"
-  | "markers" | "jobs" | "eventHandler" | "storage"
-  | "httpRoute" | "accessPolicy" | "notification" | "httpFetch";
-```
-
-| Capability | Unlocks |
-|---|---|
-| `metadataProvider` | `host.providers.register` |
-| `providerAccess` | `host.providers.list/search/getDetails/getSeasonDetails/resolveDetails/discover/getGenres` |
-| `subtitleProvider` | `host.subtitles.register` |
-| `mediaAnalyzer` | `host.media.registerAnalyzer` |
-| `mediaRead` | `host.media.get/getRevision/listEpisodeFilesBySeason/listAllMediaFiles` |
-| `metadataRead` | `host.metadata.get/findByExternalId/findManyByExternalIds` |
-| `artifactsRead` | `host.artifacts.list` |
-| `artifactsWrite` | `host.artifacts.write/deleteByKind` |
-| `ffmpegRun` | `host.ffmpeg.runAnalyse/extractFrame/extractSprite` |
-| `markers` | `host.markers` |
-| `jobs` | `host.jobs` and `host.tasks` |
-| `eventHandler` | `host.events.on`, `host.hooks.*`, `host.realtime.*` |
-| `storage` | `host.storage` |
-| `httpRoute` | `host.routes.register` |
-| `accessPolicy` | `host.access.register` |
-| `notification` | `host.notifications.create` |
-| `httpFetch` | `host.http.fetch` |
-
-Declare the narrowest set you can — capabilities are shown to the admin at install time and enforced at runtime.
+The current names — and the operations that require them — are generated from the SDK contract in [Generated capabilities](/reference/plugin/generated/capabilities). Declare the narrowest set you need; capabilities are shown to the admin at install time and asserted at runtime.
 
 ## Config schema
 

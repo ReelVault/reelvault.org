@@ -56,7 +56,7 @@ Terms that show up across the guides, explained without assuming you know them a
 
 **Manifest** — `plugin.json`, read before the plugin's code loads. Declares identity, capabilities and metadata.
 
-**Capability** — a declaration of which `host.*` namespaces a plugin uses. Using an undeclared one aborts loading. Capabilities are the only access gate — there is no separate permission list.
+**Capability** — a declaration of which `host.*` namespaces a plugin uses. Using an undeclared one aborts loading. Capabilities are the host access gate; a v2 manifest also requires a `permissions` entry with a reason for every capability. Current names: [Generated capabilities](/reference/plugin/generated/capabilities).
 
 **Host** — the server object handed to a plugin (`PluginHost`), and the term for the generic website that renders plugin UI.
 

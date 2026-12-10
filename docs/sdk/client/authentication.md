@@ -98,6 +98,7 @@ api.auth.disableTwoFactor(password)
 api.auth.quickConnectInitiate()       // → { code, secret, expiresIn }; poll with the secret
 api.auth.quickConnectCheck(secret)    // → { authenticated, token?, user?, redirect? }
 api.auth.quickConnectGenerate()       // on a signed-in device → { code, expiresIn }
+api.auth.getQuickConnectRequest(code) // on the signed-in device → { code, initiator? } **1.6**: which device asked, before approving
 api.auth.quickConnectAuthorize(code)  // on the signed-in device → approve the code
 api.auth.quickConnectRedeem(code)     // on the new device → LoginResponse
 ```

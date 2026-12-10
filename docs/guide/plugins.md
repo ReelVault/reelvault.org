@@ -30,6 +30,7 @@ A plugin runs on your server. Each plugin lists what it can access on its page. 
 |---|---|
 | **TMDB Metadata Provider** | Posters, descriptions and ratings from The Movie Database |
 | **OMDb Metadata Provider** | Metadata from OMDb, with IMDb data |
+| **Collection Gaps** | Shows collections in your library that are missing titles |
 | **Community Markers** | Shared skip markers for intros, credits and recaps, with voting |
 | **Trailers** | Search and play YouTube trailers for movies and series |
 | **Cinemamode** | Plays random trailers of similar titles before a movie |
