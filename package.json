@@ -1,5 +1,6 @@
 {
 	"name": "reelvault-docs",
+	"packageManager": "bun@1.4.5",
 	"version": "1.0.0",
 	"private": true,
 	"type": "module",
